@@ -1,0 +1,49 @@
+flowchart LR
+    classDef actor fill:#EEF4FF,stroke:#2B579A,stroke-width:1.5px,color:#111;
+    classDef simActor fill:#FFF6E5,stroke:#B76E00,stroke-width:1.5px,color:#111;
+    classDef pkg fill:#FFFFFF,stroke:#334E68,stroke-width:1.4px,color:#111;
+    classDef groupBox fill:#FAFAFA,stroke:#CCCCCC,stroke-dasharray:3 3;
+
+    subgraph INT["Tác nhân nội bộ"]
+        direction TB
+        OWNER["«Tác nhân»<br/>Chủ cửa hàng (Owner)"]:::actor
+        STAFF["«Tác nhân»<br/>Nhân viên (Staff)"]:::actor
+        OWNER -->|"kế thừa quyền tác nghiệp"| STAFF
+    end
+
+    subgraph SYS["Hệ thống OmniRoute (Web ReactJS + Android Kotlin + Express/MySQL)"]
+        direction TB
+        G1["«package»<br/>1. Xác thực &amp; Tài khoản<br/>(UC-01..UC-02)"]:::pkg
+        G2["«package»<br/>2. Sản phẩm, Kênh &amp; Ánh xạ SKU<br/>(UC-03..UC-08)"]:::pkg
+        G7["«package»<br/>7. Báo cáo &amp; Lợi nhuận ước tính<br/>(UC-19..UC-20)"]:::pkg
+        G5["«package»<br/>5. Tồn kho một kho<br/>(UC-14..UC-16)"]:::pkg
+        G4["«package»<br/>4. Quản lý &amp; Xử lý đơn hàng<br/>(UC-12..UC-13)"]:::pkg
+        G6["«package»<br/>6. Gom đơn &amp; Đợt xuất kho<br/>(UC-17..UC-18)"]:::pkg
+        G3["«package»<br/>3. Tiếp nhận đơn mô phỏng<br/>(UC-09..UC-11)"]:::pkg
+    end
+
+    subgraph EXT["Ba bộ mô phỏng kênh bán"]
+        direction TB
+        SIM_SP["«Hệ thống ngoài»<br/>Bộ mô phỏng Shopee"]:::simActor
+        SIM_LZ["«Hệ thống ngoài»<br/>Bộ mô phỏng Lazada"]:::simActor
+        SIM_TT["«Hệ thống ngoài»<br/>Bộ mô phỏng TikTok Shop"]:::simActor
+    end
+
+    OWNER --> G1
+    OWNER --> G2
+    OWNER --> G7
+    OWNER --> G5
+    OWNER --> G3
+
+    STAFF --> G1
+    STAFF --> G2
+    STAFF --> G7
+    STAFF --> G5
+    STAFF --> G4
+    STAFF --> G6
+
+    SIM_SP --> G3
+    SIM_LZ --> G3
+    SIM_TT --> G3
+
+    class INT,EXT groupBox;

@@ -1,0 +1,64 @@
+flowchart LR
+    classDef actor fill:#EEF4FF,stroke:#2B579A,stroke-width:1.5px,color:#111;
+    classDef simActor fill:#FFF6E5,stroke:#B76E00,stroke-width:1.5px,color:#111;
+    classDef uc fill:#FFFFFF,stroke:#333333,stroke-width:1.2px,color:#111;
+    classDef ucOwner fill:#F7F2FF,stroke:#5B2C91,stroke-width:1.2px,color:#111;
+    classDef sub fill:#F4F8F4,stroke:#2E6B3E,stroke-dasharray:4 2,color:#111;
+    classDef groupBox fill:#FAFAFA,stroke:#CCCCCC,stroke-dasharray:3 3;
+
+    subgraph INT["Tác nhân nội bộ"]
+        direction TB
+        OWNER["«Tác nhân»<br/>Chủ cửa hàng (Owner)"]:::actor
+        STAFF["«Tác nhân»<br/>Nhân viên (Staff)"]:::actor
+        OWNER -->|"kế thừa quyền tác nghiệp"| STAFF
+    end
+
+    subgraph SYS["Phân hệ Tiếp nhận đơn, Xử lý đơn, Tồn kho một kho và Đợt xuất"]
+        direction TB
+        UC16(["UC-16: Điều chỉnh / kiểm kê<br/>tồn kho adjustment (Web)"]):::ucOwner
+
+        UC14(["UC-14: Xem tồn kho và<br/>lịch sử biến động (Web, Android)"]):::uc
+        UC15(["UC-15: Nhập kho bổ sung<br/>stock_in (Web, Android)"]):::uc
+        UC17(["UC-17: Gom đơn cùng hãng tạo<br/>đợt xuất và phiếu nhặt (Web)"]):::uc
+        UC18(["UC-18: Cập nhật phiếu nhặt, đóng gói<br/>và bàn giao đợt (Web, Android)"]):::uc
+        INC_COM(["Trừ tồn 1 lần và lưu<br/>tỷ lệ phí lúc bàn giao"]):::sub
+
+        UC12(["UC-12: Xem, lọc và xem chi tiết<br/>đơn hàng tập trung (Web, Android)"]):::uc
+        UC13(["UC-13: Kiểm tra lại đơn tạm giữ<br/>on_hold (Web, Android)"]):::uc
+        INC_RES(["Kiểm tra ánh xạ SKU<br/>và giữ tồn toàn đơn"]):::sub
+
+        UC09(["UC-09: Tiếp nhận đơn mới<br/>ORDER_CREATED"]):::uc
+        UC10(["UC-10: Tiếp nhận cập nhật<br/>trạng thái ORDER_STATUS_CHANGE"]):::uc
+        INC_AUTH(["Xác thực X-Webhook-Key,<br/>chuẩn hóa và ghi log"]):::sub
+    end
+
+    subgraph EXT["Ba bộ mô phỏng kênh bán"]
+        direction TB
+        SIM_SP["«Hệ thống ngoài»<br/>Bộ mô phỏng Shopee"]:::simActor
+        SIM_LZ["«Hệ thống ngoài»<br/>Bộ mô phỏng Lazada"]:::simActor
+        SIM_TT["«Hệ thống ngoài»<br/>Bộ mô phỏng TikTok Shop"]:::simActor
+    end
+
+    OWNER --> UC16
+
+    STAFF --> UC14
+    STAFF --> UC15
+    STAFF --> UC17
+    STAFF --> UC18
+    STAFF --> UC12
+    STAFF --> UC13
+
+    SIM_SP --> UC09
+    SIM_LZ --> UC09
+    SIM_TT --> UC09
+    SIM_SP --> UC10
+    SIM_LZ --> UC10
+    SIM_TT --> UC10
+
+    INC_COM -.->|"«extend» (khi bàn giao)"| UC18
+    UC13 -.->|"«include»"| INC_RES
+    UC09 -.->|"«include»"| INC_RES
+    UC09 -.->|"«include»"| INC_AUTH
+    UC10 -.->|"«include»"| INC_AUTH
+
+    class INT,EXT groupBox;

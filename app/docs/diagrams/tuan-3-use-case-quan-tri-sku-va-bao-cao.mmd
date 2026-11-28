@@ -1,0 +1,45 @@
+flowchart LR
+    classDef actor fill:#EEF4FF,stroke:#2B579A,stroke-width:1.5px,color:#111;
+    classDef uc fill:#FFFFFF,stroke:#333333,stroke-width:1.2px,color:#111;
+    classDef ucOwner fill:#F7F2FF,stroke:#5B2C91,stroke-width:1.2px,color:#111;
+    classDef groupBox fill:#FAFAFA,stroke:#CCCCCC,stroke-dasharray:3 3;
+
+    subgraph INT["Tác nhân nội bộ"]
+        direction TB
+        OWNER["«Tác nhân»<br/>Chủ cửa hàng (Owner)"]:::actor
+        STAFF["«Tác nhân»<br/>Nhân viên (Staff)"]:::actor
+        OWNER -->|"kế thừa quyền tác nghiệp"| STAFF
+    end
+
+    subgraph SYS["Phân hệ Xác thực, Danh mục, Ánh xạ SKU và Báo cáo"]
+        direction TB
+        UC02(["UC-02: Quản lý tài khoản<br/>nhân viên (Web)"]):::ucOwner
+        UC03(["UC-03: Quản lý sản phẩm,<br/>biến thể và SKU nội bộ (Web)"]):::ucOwner
+        UC05(["UC-05: Quản lý kênh bán<br/>và tỷ lệ phí sàn (Web)"]):::ucOwner
+        UC11(["UC-11: Tra cứu nhật ký<br/>webhook (Web)"]):::ucOwner
+        UC20(["UC-20: Xem báo cáo doanh thu,<br/>giá vốn, phí và lợi nhuận (Web)"]):::ucOwner
+
+        UC01(["UC-01: Đăng nhập và<br/>xác thực phiên JWT (Web, Android)"]):::uc
+        UC04(["UC-04: Xem và tìm kiếm<br/>sản phẩm, SKU (Web, Android)"]):::uc
+        UC06(["UC-06: Xem kênh, bảng ánh xạ<br/>và SKU chưa ánh xạ (Web, Android)"]):::uc
+        UC07(["UC-07: Quản lý ánh xạ<br/>SKU đa kênh (Web)"]):::uc
+        UC08(["UC-08: Xử lý SKU chưa ánh xạ<br/>map / ignore (Web)"]):::uc
+        UC19(["UC-19: Xem báo cáo số đơn<br/>đã bàn giao theo kênh (Web)"]):::uc
+    end
+
+    OWNER --> UC02
+    OWNER --> UC03
+    OWNER --> UC05
+    OWNER --> UC11
+    OWNER --> UC20
+
+    STAFF --> UC01
+    STAFF --> UC04
+    STAFF --> UC06
+    STAFF --> UC07
+    STAFF --> UC08
+    STAFF --> UC19
+
+    UC07 -.->|"«extend» (khi chọn map)"| UC08
+
+    class INT groupBox;
