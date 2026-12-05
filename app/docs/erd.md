@@ -150,7 +150,7 @@ erDiagram
         int id PK
         int variant_id FK
         enum type "stock_in|reserve|commit|adjustment"
-        int quantity_change "Có thể âm"
+        int quantity_change "stock_in (+q), reserve (+q giữ thêm), commit (-q), adjustment (new - old)"
         int on_hand_after
         int reserved_after
         int available_after
@@ -250,7 +250,7 @@ erDiagram
 
 ### `webhook_events` và `webhook_logs`
 
-- `webhook_events` nhận dạng các sự kiện đã xử lý theo cặp `(channel_id, event_id)`. Lưu bản ghi này cùng giao dịch với cập nhật đơn. Sự kiện xử lý lỗi có thể gửi lại sau khi nguyên nhân được khắc phục.
+- `webhook_events` nhận dạng các sự kiện đã xử lý theo cặp `(channel_id, event_id)`. Lưu bản ghi này trong cùng giao dịch với mọi lượt xử lý trả `200`/`201` (gồm `created`, `updated`, `duplicate_order`, `ignored_stale`). Các lượt lỗi `400` hoặc `409 ORDER_NOT_FOUND` không ghi vào bảng này để bộ mô phỏng có thể gửi lại sau khi nguyên nhân được khắc phục.
 - `webhook_logs` ghi từng lượt gửi của simulator đã xác thực, kể cả trùng, lỗi và sự kiện cũ. Mỗi lượt có ID log riêng. Có thể để trống các trường trích từ payload nếu payload không hợp lệ.
 
 ### `inventory` — Tồn kho (1 kho, 1 dòng per SKU)
@@ -260,8 +260,12 @@ erDiagram
 - `available`: cột tính toán tự động `GENERATED ALWAYS AS (on_hand - reserved) STORED`.
 
 ### `inventory_transactions` — Lịch sử biến động tồn
-- `type`: nhập kho, giữ hàng, trừ hàng khi bàn giao hoặc điều chỉnh.
-- `quantity_change`: dương (nhập) hoặc âm (xuất).
+- `type`: nhập kho (`stock_in`), giữ hàng (`reserve`), trừ hàng khi bàn giao (`commit`) hoặc điều chỉnh kiểm kê (`adjustment`).
+- Quy ước dấu của `quantity_change` (bắt buộc nhất quán với `on_hand_after`, `reserved_after`, `available_after`):
+  - `stock_in`: **dương (`+q`)** — tăng `on_hand` và `available`, giữ nguyên `reserved`.
+  - `reserve`: **dương (`+q`)** — biểu thị số lượng mới được giữ thêm vào `reserved` (`on_hand` giữ nguyên, `available` giảm `-q`).
+  - `commit`: **âm (`-q`)** — trừ đồng thời `on_hand` và `reserved` khi bàn giao (`available` giữ nguyên).
+  - `adjustment`: **`new_on_hand - old_on_hand`** (có thể dương, âm hoặc `0`; `reserved` giữ nguyên).
 - `reference_id/reference_type`: liên kết đến đơn hoặc batch.
 
 ### `batches` — Đợt xuất kho

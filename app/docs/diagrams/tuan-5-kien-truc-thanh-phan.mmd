@@ -1,0 +1,77 @@
+flowchart TB
+    classDef client fill:#EEF4FF,stroke:#2B579A,stroke-width:1.4px,color:#111;
+    classDef sim fill:#FFF6E5,stroke:#B76E00,stroke-width:1.4px,color:#111;
+    classDef layer fill:#FAFAFA,stroke:#9FB3C8,stroke-width:1.3px,color:#111;
+    classDef comp fill:#FFFFFF,stroke:#334E68,stroke-width:1.2px,color:#111;
+    classDef db fill:#E8F4EA,stroke:#2E6B3E,stroke-width:1.5px,color:#111;
+
+    subgraph CLIENTS["Tầng Giao diện (Presentation Clients)"]
+        direction LR
+        WEB["«component»<br/>Website Quản trị ReactJS<br/>(Quản trị, SKU, Đợt xuất, Báo cáo)"]:::client
+        AND["«component»<br/>Ứng dụng Android Kotlin<br/>(Tra cứu &amp; Thao tác kho)"]:::client
+    end
+
+    subgraph SIMS["Ba bộ mô phỏng kênh bán ngoài"]
+        direction LR
+        SIM_SP["«external»<br/>Shopee Simulator"]:::sim
+        SIM_LZ["«external»<br/>Lazada Simulator"]:::sim
+        SIM_TT["«external»<br/>TikTok Shop Simulator"]:::sim
+    end
+
+    subgraph BE["Backend REST API — Node.js / Express (Kiến trúc 3 tầng phụ thuộc một chiều)"]
+        direction TB
+
+        subgraph L_PRES["1. Tầng Tiếp nhận (Routes, Middleware &amp; Controllers)"]
+            direction TB
+            subgraph L_MW["Middleware bảo vệ biên"]
+                direction LR
+                WH_GUARD["«middleware»<br/>X-Webhook-Key Guard"]:::comp
+                AUTH_MW["«middleware»<br/>JWT Auth Guard"]:::comp
+            end
+            subgraph L_CTRL["Controllers &amp; Validation"]
+                direction LR
+                WH_CTRL["«controller»<br/>Webhook Controller"]:::comp
+                CTRL["«controller»<br/>REST Controllers &amp;<br/>Input Validation"]:::comp
+            end
+        end
+
+        subgraph L_BIZ["2. Tầng Nghiệp vụ (RBAC, Services &amp; Channel Adapters)"]
+            direction LR
+            ADAPT["«adapter»<br/>Shopee / Lazada / TikTok<br/>Payload Adapters"]:::comp
+            ORD_SVC["«service»<br/>Order &amp; SKU Mapping<br/>Service"]:::comp
+            INV_SVC["«service»<br/>Inventory &amp; Batch<br/>Fulfillment Service"]:::comp
+            RPT_SVC["«service»<br/>Profit Report<br/>Service (UTC+7)"]:::comp
+        end
+
+        subgraph L_PERS["3. Tầng Truy cập dữ liệu (Repositories &amp; Transaction Pool)"]
+            direction LR
+            REPO["«repository»<br/>MySQL Repositories<br/>(Parameterized Queries)"]:::comp
+            TX["«component»<br/>Transaction Manager<br/>(ACID + Row Locking)"]:::comp
+        end
+    end
+
+    DB[("«database»<br/>MySQL 8.0<br/>(15 bảng chuẩn 3NF,<br/>UNIQUE &amp; GENERATED)")]:::db
+
+    WEB -->|"HTTPS / REST JSON (JWT)"| AUTH_MW
+    AND -->|"HTTPS / REST JSON (JWT)"| AUTH_MW
+    AUTH_MW --> CTRL
+
+    SIM_SP -->|"POST /api/webhook/shopee<br/>(X-Webhook-Key)"| WH_GUARD
+    SIM_LZ -->|"POST /api/webhook/lazada<br/>(X-Webhook-Key)"| WH_GUARD
+    SIM_TT -->|"POST /api/webhook/tiktok<br/>(X-Webhook-Key)"| WH_GUARD
+    WH_GUARD -->|"Khóa hợp lệ"| WH_CTRL
+
+    CTRL --> ORD_SVC
+    CTRL --> INV_SVC
+    CTRL --> RPT_SVC
+    WH_CTRL --> ADAPT
+    ADAPT -->|"Đơn chuẩn hóa (UTC)"| ORD_SVC
+
+    ORD_SVC --> INV_SVC
+    ORD_SVC --> REPO
+    INV_SVC --> TX
+    RPT_SVC --> REPO
+    TX --> REPO
+    REPO -->|"TCP / MySQL (mysql2)"| DB
+
+    class CLIENTS,SIMS,BE,L_PRES,L_MW,L_CTRL,L_BIZ,L_PERS layer;

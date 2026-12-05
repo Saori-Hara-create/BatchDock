@@ -1,4 +1,4 @@
-# Phiếu khảo sát và Kết quả khảo sát nghiệp vụ — Hệ thống OmniRoute
+# Phiếu khảo sát và Kết quả khảo sát nghiệp vụ — Hệ thống BatchDock
 
 ## 1. Thông tin chung về đợt khảo sát
 
@@ -136,9 +136,11 @@
 
 ---
 
-## 3. Kết luận rút ra cho thiết kế hệ thống OmniRoute
+## 3. Kết luận rút ra cho thiết kế hệ thống BatchDock
 
-1. **Nhu cầu tập trung hóa và đồng bộ SKU/tồn kho là trọng tâm:** `88,2%` đang quản lý thủ công qua Seller Center kết hợp Excel/Google Sheet; `82,4%` gặp rủi ro bán vượt tồn do lệch mã SKU giữa các sàn và `76,5%` cần cơ chế quy đổi SKU kênh về SKU nội bộ chung.
+*Các tỷ lệ dưới đây được tổng hợp trên bộ dữ liệu hỗn hợp `N = 17` trường hợp khảo sát (gồm **4 phản hồi trực tiếp** và **13 kịch bản mẫu mô phỏng**) dùng để đối chiếu và xác nhận các giả định thiết kế:*
+
+1. **Nhu cầu tập trung hóa và đồng bộ SKU/tồn kho là trọng tâm:** `88,2%` (15/17 trường hợp) quản lý thủ công qua Seller Center kết hợp Excel/Google Sheet; `82,4%` (14/17) phản ánh rủi ro bán vượt tồn do lệch mã SKU giữa các sàn và `76,5%` (13/17) cần cơ chế quy đổi SKU kênh về SKU nội bộ chung.
 2. **Xác nhận các quy tắc nghiệp vụ kho (`G5`):**
    - Tạm giữ toàn đơn (`on_hold`) khi có dòng thiếu ánh xạ/tồn thay vì giữ một phần: **`82,4%` (14/17)** đồng thuận.
    - Giữ tồn (`reserved`) khi đủ điều kiện và chỉ trừ tồn thực tế (`on_hand`) lúc bàn giao: **`70,6%` (12/17)** đồng thuận.

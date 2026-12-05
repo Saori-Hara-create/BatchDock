@@ -1,0 +1,56 @@
+sequenceDiagram
+    autonumber
+    participant SIM as Bộ mô phỏng kênh<br/>(Shopee / Lazada / TikTok)
+    participant WH as Webhook Controller<br/>& Key Guard (Tầng 1)
+    participant AD as Channel Adapter &<br/>Order Service (Tầng 2)
+    participant DB as Repository &<br/>MySQL 8.0 (Tầng 3)
+
+    SIM->>WH: POST /api/webhook/:channel<br/>(X-Webhook-Key + JSON payload)
+    WH->>WH: Kiểm tra kênh hợp lệ & X-Webhook-Key
+
+    alt Thiếu hoặc sai X-Webhook-Key
+        WH-->>SIM: 401 WEBHOOK_KEY_INVALID
+    else Khóa kênh hợp lệ
+        WH->>AD: Chuẩn hóa payload qua Adapter của kênh
+        alt Payload thiếu trường hoặc sai kiểu
+            AD->>DB: Ghi webhook_logs (result = error)
+            AD-->>WH: Kết quả lỗi dữ liệu
+            WH-->>SIM: 400 VALIDATION_ERROR
+        else Payload hợp lệ (đã chuẩn hóa UTC)
+            AD->>DB: BEGIN TRANSACTION
+            AD->>DB: Kiểm tra (channel_id, event_id) trong webhook_events
+            alt Sự kiện đã xử lý trước đó
+                AD->>DB: Ghi webhook_logs (duplicate_event) + COMMIT
+                AD-->>WH: Kết quả duplicate_event
+                WH-->>SIM: 200 OK (result = duplicate_event)
+            else Sự kiện mới — kiểm tra (channel_id, channel_order_id)
+                AD->>DB: Kiểm tra đơn trùng trong orders
+                alt Mã đơn đã tồn tại trên kênh
+                    AD->>DB: Lưu webhook_events + webhook_logs (duplicate_order) + COMMIT
+                    AD-->>WH: Kết quả duplicate_order
+                    WH-->>SIM: 200 OK (result = duplicate_order)
+                else Đơn hàng mới hoàn toàn
+                    AD->>DB: Tạo orders + order_items & tra sku_channel_mappings
+                    AD->>AD: Cộng dồn số lượng theo từng variant_id
+                    AD->>DB: Khóa dòng tồn kho (SELECT ... FOR UPDATE)
+                    alt Có dòng thiếu ánh xạ SKU
+                        AD->>DB: Ghi unmapped_skus (pending), đơn -> on_hold (unmapped_sku)
+                        AD->>DB: Lưu webhook_events + webhook_logs (created) + COMMIT
+                        AD-->>WH: Đơn tạo ở on_hold (unmapped_sku)
+                        WH-->>SIM: 201 Created (status = on_hold)
+                    else Đủ ánh xạ nhưng thiếu tồn khả dụng
+                        AD->>DB: Đơn -> on_hold (insufficient_stock), không giữ tồn
+                        AD->>DB: Lưu webhook_events + webhook_logs (created) + COMMIT
+                        AD-->>WH: Đơn tạo ở on_hold (insufficient_stock)
+                        WH-->>SIM: 201 Created (status = on_hold)
+                    else Đủ ánh xạ và đủ tồn khả dụng cho toàn đơn
+                        AD->>DB: Tăng reserved, ghi inventory_transactions (reserve)
+                        AD->>DB: Đơn -> confirmed -> ready_to_ship + order_status_logs
+                        AD->>DB: Lưu webhook_events + webhook_logs (created) + COMMIT
+                        AD-->>WH: Đơn tạo & giữ tồn thành công
+                        WH-->>SIM: 201 Created (status = ready_to_ship)
+                    end
+                end
+            end
+        end
+    end

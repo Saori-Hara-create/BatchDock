@@ -1,4 +1,4 @@
-# Phân tích Tác nhân, Sơ đồ và Đặc tả Use Case — Hệ thống OmniRoute
+# Phân tích Tác nhân, Sơ đồ và Đặc tả Use Case — Hệ thống BatchDock
 
 Tài liệu này tổng hợp đầy đủ đầu ra của **Tuần 3 (Phân tích tác nhân và sơ đồ Use Case)** và **Tuần 4 (Đặc tả chi tiết Use Case)** — hoàn thành trọn vẹn chuẩn đầu ra **PI 1.3** trong đề cương `H01_DTC235180026_TRINH_VAN_CHINH_KTPMK22B.docx`, được xây dựng trực tiếp từ bộ yêu cầu tại [requirements.md](requirements.md) (43 FR, 11 NFR).
 
@@ -6,7 +6,7 @@ Tài liệu này tổng hợp đầy đủ đầu ra của **Tuần 3 (Phân tí
 
 ## 1. Phân tích Tác nhân (Actors)
 
-Hệ thống **OmniRoute** gồm **2 tác nhân con người nội bộ** và **3 tác nhân hệ thống ngoài (bộ mô phỏng sàn thương mại điện tử)** tương tác với cùng một backend Node.js/Express và cơ sở dữ liệu MySQL.
+Hệ thống **BatchDock** gồm **2 tác nhân con người nội bộ** và **3 tác nhân hệ thống ngoài (bộ mô phỏng sàn thương mại điện tử)** tương tác với cùng một backend Node.js/Express và cơ sở dữ liệu MySQL.
 
 | STT | Tác nhân | Mã định danh | Loại | Nền tảng tương tác | Phạm vi trách nhiệm và giới hạn quyền |
 |---:|---|---|---|---|---|
@@ -24,9 +24,9 @@ Hệ thống **OmniRoute** gồm **2 tác nhân con người nội bộ** và **
 
 Các sơ đồ dưới đây được chia thành **1 sơ đồ tổng quát** và **2 sơ đồ chi tiết theo phân hệ** để tránh chồng chéo đường nối và thể hiện rõ quyền hạn của từng tác nhân cũng như các quan hệ `«include»` và `«extend»`.
 
-### 2.1 Sơ đồ Use Case tổng quát hệ thống OmniRoute
+### 2.1 Sơ đồ Use Case tổng quát hệ thống BatchDock
 
-![Sơ đồ Use Case tổng quát hệ thống OmniRoute](diagrams/tuan-3-use-case-tong-quat.png)
+![Sơ đồ Use Case tổng quát hệ thống BatchDock](diagrams/tuan-3-use-case-tong-quat.png)
 
 [Mã nguồn Mermaid có thể chỉnh sửa](diagrams/tuan-3-use-case-tong-quat.mmd)
 
@@ -65,9 +65,9 @@ Toàn bộ **20 Use Case (`UC-01..UC-20`)** dưới đây bao phủ đủ **43/4
 |---|---|---|---|---|---|
 | **UC-03** | Quản lý sản phẩm, biến thể và SKU nội bộ | Owner | Web | `FR-PROD-01`, `FR-PROD-02`, `FR-PROD-03` | Thêm/sửa/vô hiệu hóa sản phẩm và biến thể (`sku` duy nhất, `sale_price`, `cost_price`) qua `/api/products`, `/api/variants`; tự khởi tạo dòng `inventory (0, 0, 0)` khi tạo biến thể. |
 | **UC-04** | Xem và tìm kiếm sản phẩm, SKU nội bộ | Owner, Staff | Web, Android | `FR-PROD-04` | Xem danh sách/chi tiết sản phẩm, biến thể và tìm kiếm theo tên/SKU/danh mục qua `GET /api/products`, `GET /api/products/:id`. |
-| **UC-05** | Quản lý kênh bán và cấu hình tỷ lệ phí sàn | Owner | Web | `FR-CHAN-01`, `FR-CHAN-05` | Khai báo và cập nhật 3 kênh mô phỏng (`shopee`, `lazada`, `tiktok`) cùng tỷ lệ phí sàn `fee_rate (%)` qua `POST / PUT /api/channels`. |
+| **UC-05** | Quản lý kênh bán và cấu hình tỷ lệ phí sàn | Owner | Web | `FR-CHAN-01`, `FR-CHAN-05` | Khai báo và cập nhật 3 kênh mô phỏng (`shopee`, `lazada`, `tiktok`) cùng tỷ lệ phí sàn `fee_rate (%)` qua `POST /api/channels`, `PUT /api/channels/:id`. |
 | **UC-06** | Xem kênh bán, bảng ánh xạ và SKU chưa ánh xạ | Owner, Staff | Web, Android | `FR-CHAN-02`, `FR-CHAN-04`, `FR-CHAN-05` | Xem danh sách kênh (`GET /api/channels`), tra cứu bảng ánh xạ SKU (`GET /api/sku-mappings`) và danh sách SKU chưa ánh xạ (`GET /api/unmapped-skus`). |
-| **UC-07** | Quản lý ánh xạ SKU đa kênh *(G2)* | Owner, Staff | Web | `FR-CHAN-02`, `FR-CHAN-03` | Tạo/sửa/bật-tắt ánh xạ `(channel_id, channel_sku_code) → variant_id` qua `/api/sku-mappings`; hỗ trợ `1:N` từ SKU nội bộ ra nhiều kênh; khi tạo/kích hoạt ánh xạ phải cập nhật ngược `variant_id` và `cost_price` cho dòng đơn đang `on_hold`. |
+| **UC-07** | Quản lý ánh xạ SKU đa kênh *(G2)* | Owner, Staff | Web | `FR-CHAN-02`, `FR-CHAN-03` | Tạo/sửa/bật-tắt ánh xạ `(channel_id, channel_sku_code) → variant_id` qua `/api/sku-mappings`; hỗ trợ `1:N` từ SKU nội bộ ra nhiều kênh; khi tạo/kích hoạt ánh xạ chỉ cập nhật ngược `variant_id` và `cost_price` cho các dòng đơn chưa gắn biến thể (`variant_id IS NULL`) thuộc đơn đang `on_hold`. |
 | **UC-08** | Xử lý SKU chưa ánh xạ (`unmapped_skus`) *(G2)* | Owner, Staff | Web | `FR-CHAN-04`, `FR-CHAN-02` | Chọn `map` (mở rộng `«extend»` từ `UC-07` khi chọn `map`) để gắn mã SKU lạ vào biến thể nội bộ, cập nhật các dòng `unmapped_skus` cùng `(channel_id, channel_sku_code)` và dòng đơn `on_hold` liên quan; hoặc chọn `ignore` để ẩn khỏi danh sách chờ (`POST /api/unmapped-skus/:id/resolve`). |
 
 ### 3.3 Nhóm 3 — Tiếp nhận đơn và sự kiện từ bộ mô phỏng
@@ -177,7 +177,7 @@ Mục này trình bày đặc tả chi tiết cho **15 Use Case trọng tâm** t
 | **9. Dòng sự kiện thay thế & ngoại lệ** | - **A1 (Tại bước 1 — Cập nhật sản phẩm/biến thể):** Chủ cửa hàng chọn sản phẩm hoặc biến thể hiện có, sửa thông tin rồi chọn *Lưu*. Hệ thống kiểm tra trùng SKU (nếu đổi SKU) và lưu cập nhật; việc đổi giá vốn chỉ áp dụng cho các dòng đơn được ánh xạ về sau, không sửa ngược đơn cũ.<br>- **A2 (Tại bước 1 — Vô hiệu hóa):** Chủ cửa hàng chọn *Vô hiệu hóa* sản phẩm hoặc biến thể; hệ thống chuyển trạng thái ngừng hoạt động (xóa mềm) để giữ nguyên lịch sử đơn hàng và tồn kho cũ.<br>- **E1 (Tại bước 4 — Trùng mã SKU nội bộ):** Mã SKU nội bộ đã tồn tại → Hệ thống từ chối lưu, báo lỗi trùng SKU và giữ nguyên dữ liệu cũ.<br>- **E2 (Tại bước 4 — Giá không hợp lệ):** Thiếu tên/SKU hoặc giá bán/giá vốn nhỏ hơn 0 → Hệ thống báo lỗi chi tiết theo trường và không lưu.<br>- **E3 (Tại bước 4 — Sai vai trò):** Tài khoản `Staff` cố gọi thao tác ghi → Hệ thống từ chối truy cập do không đủ quyền. |
 | **10. Hậu điều kiện** | - **Thành công:** Sản phẩm/biến thể được lưu hoặc vô hiệu hóa đúng quy tắc; mỗi biến thể mới có đúng một bản ghi tồn kho `(0 / 0 / 0)`.<br>- **Thất bại:** Dữ liệu danh mục và tồn kho không bị thay đổi. |
 
-*Đối chiếu API & Yêu cầu:* `POST/PUT/DELETE /api/products`, `POST /api/products/:productId/variants`, `PUT/DELETE /api/variants/:id` | `FR-PROD-01..03` | Kịch bản kiểm thử: `SC-03`, `SC-04`.
+*Đối chiếu API & Yêu cầu:* `POST /api/products`, `PUT/DELETE /api/products/:id`, `POST /api/products/:productId/variants`, `PUT/DELETE /api/variants/:id` | `FR-PROD-01..03` | Kịch bản kiểm thử: `SC-03`, `SC-04`.
 
 ---
 
@@ -207,7 +207,7 @@ Mục này trình bày đặc tả chi tiết cho **15 Use Case trọng tâm** t
 | **1. Tên Use Case** | Quản lý ánh xạ SKU đa kênh |
 | **2. Mã định danh** | `UC-07` |
 | **3. Tác nhân chính** | Nhân viên (`Staff`), Chủ cửa hàng (`Owner`) — trên Web ReactJS |
-| **4. Tổng quan** | Cho phép tạo, sửa hoặc bật/tắt liên kết từ mã SKU của từng kênh mô phỏng về biến thể nội bộ, đồng thời tự động cập nhật ngược thông tin biến thể và giá vốn cho các dòng đơn đang tạm giữ có cùng kênh và mã SKU kênh. |
+| **4. Tổng quan** | Cho phép tạo, sửa hoặc bật/tắt liên kết từ mã SKU của từng kênh mô phỏng về biến thể nội bộ, đồng thời tự động cập nhật ngược biến thể và giá vốn chỉ cho các dòng đơn chưa gắn biến thể (`variant_id IS NULL`) thuộc các đơn đang tạm giữ có cùng kênh và mã SKU kênh. |
 | **5. Độ ưu tiên** | `Must` |
 | **6. Mối quan hệ** | Mở rộng (`«extend»`) cho `UC-08` khi nhân viên chọn thao tác ánh xạ từ danh sách SKU chưa ánh xạ. |
 | **7. Tiền điều kiện** | Người dùng đã đăng nhập (`UC-01`) trên Web ReactJS; kênh bán và biến thể nội bộ mục tiêu đều đang hoạt động. |
@@ -230,7 +230,7 @@ Mục này trình bày đặc tả chi tiết cho **15 Use Case trọng tâm** t
 | **5. Độ ưu tiên** | `Must` |
 | **6. Mối quan hệ** | Được mở rộng (`«extend»`) bởi `UC-07` khi tác nhân chọn phương án ánh xạ (`map`). |
 | **7. Tiền điều kiện** | Người dùng đã đăng nhập (`UC-01`) trên Web ReactJS và có ít nhất một mã SKU kênh đang ở trạng thái chờ xử lý (`pending`). |
-| **8. Dòng sự kiện chính** | 1. Tác nhân mở màn hình *SKU chưa ánh xạ* (mặc định lọc trạng thái chờ xử lý).<br>2. Hệ thống hiển thị danh sách gồm kênh nguồn, mã SKU kênh lạ, mã đơn phát sinh và thời điểm ghi nhận.<br>3. Tác nhân chọn một mục cần xử lý, chọn phương án *Ánh xạ* (`map`) và chọn biến thể nội bộ tương ứng.<br>4. Tác nhân xác nhận lưu.<br>5. Hệ thống thực thi hành vi tạo hoặc kích hoạt lại ánh xạ (`UC-07`) cho cặp `(kênh, mã SKU kênh)` đó.<br>6. Hệ thống cập nhật toàn bộ các bản ghi đang chờ xử lý có cùng `(kênh, mã SKU kênh)` sang trạng thái đã ánh xạ kèm thời điểm xử lý.<br>7. Hệ thống điền biến thể nội bộ và giá vốn hiện hành vào mọi dòng đơn đang tạm giữ tương ứng, rồi hiển thị thông báo hoàn tất kèm gợi ý kiểm tra lại các đơn liên quan (`UC-13`). |
+| **8. Dòng sự kiện chính** | 1. Tác nhân mở màn hình *SKU chưa ánh xạ* (mặc định lọc trạng thái chờ xử lý).<br>2. Hệ thống hiển thị danh sách gồm kênh nguồn, mã SKU kênh lạ, mã đơn phát sinh và thời điểm ghi nhận.<br>3. Tác nhân chọn một mục cần xử lý, chọn phương án *Ánh xạ* (`map`) và chọn biến thể nội bộ tương ứng.<br>4. Tác nhân xác nhận lưu.<br>5. Hệ thống thực thi hành vi tạo hoặc kích hoạt lại ánh xạ (`UC-07`) cho cặp `(kênh, mã SKU kênh)` đó.<br>6. Hệ thống cập nhật toàn bộ các bản ghi đang chờ xử lý có cùng `(kênh, mã SKU kênh)` sang trạng thái đã ánh xạ kèm thời điểm xử lý.<br>7. Hệ thống điền biến thể nội bộ và giá vốn hiện hành vào mọi dòng đơn chưa gắn biến thể (`variant_id IS NULL`) của các đơn đang tạm giữ tương ứng (không ghi đè dòng đã ánh xạ trước đó), rồi hiển thị thông báo hoàn tất kèm gợi ý kiểm tra lại các đơn liên quan (`UC-13`). |
 | **9. Dòng sự kiện thay thế & ngoại lệ** | - **A1 (Tại bước 3 — Chọn bỏ qua `ignore`):** Tác nhân chọn phương án *Bỏ qua* để ẩn mã SKU khỏi danh sách chờ → Hệ thống chuyển trạng thái bản ghi sang đã bỏ qua (`ignored`) mà không tạo ánh xạ; các đơn liên quan vẫn ở trạng thái tạm giữ cho đến khi đủ điều kiện.<br>- **E1 (Tại bước 4 — Thiếu biến thể khi chọn `map`):** Tác nhân chọn *Ánh xạ* nhưng chưa chọn biến thể nội bộ hợp lệ → Hệ thống từ chối và yêu cầu chọn biến thể.<br>- **E2 (Tại bước 4 — Bản ghi đã được xử lý trước đó):** Mục này đã chuyển khỏi trạng thái chờ xử lý (do người khác xử lý trước) → Hệ thống từ chối thao tác trùng và tải lại danh sách mới nhất. |
 | **10. Hậu điều kiện** | - **Thành công (khi `map`):** Có bản ghi ánh xạ hoạt động, mọi mục chờ cùng `(kênh, mã SKU kênh)` chuyển sang đã ánh xạ và các dòng đơn `on_hold` tương ứng đã được gắn biến thể + giá vốn.<br>- **Thành công (khi `ignore`):** Bản ghi chuyển sang đã bỏ qua; đơn liên quan không đổi trạng thái.<br>- **Thất bại:** Toàn bộ giao dịch được hoàn tác, không tạo dữ liệu dở dang. |
 

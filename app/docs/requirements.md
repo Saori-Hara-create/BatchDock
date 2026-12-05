@@ -1,4 +1,4 @@
-# Đặc tả Yêu cầu Phần mềm (Tuần 2) — Hệ thống quản lý đơn hàng đa kênh và gom đơn xuất kho (OmniRoute)
+# Đặc tả Yêu cầu Phần mềm (Tuần 2) — Hệ thống quản lý đơn hàng đa kênh và gom đơn xuất kho (BatchDock)
 
 Tài liệu này là đầu ra chính thức của **Tuần 2 — Phân tích yêu cầu** (tương ứng **PI 1.2** và **Mục 9 — Tuần 2** trong đề cương `H01_DTC235180026_TRINH_VAN_CHINH_KTPMK22B.docx`), làm căn cứ cho thiết kế Use Case (Tuần 3–4), kiến trúc/API (Tuần 5), ERD/Mockup (Tuần 6) và thi công phần mềm (Tuần 7–10).
 
@@ -22,7 +22,7 @@ Mỗi yêu cầu chức năng được gán mã định danh duy nhất, độ �
 
 | ID | Ưu tiên | Mô tả yêu cầu | Vai trò | Tiêu chí nghiệm thu quan sát được |
 |---|---|---|---|---|
-| FR-PROD-01 | Must | Tạo, xem, cập nhật và vô hiệu hóa sản phẩm gồm tên, mô tả, danh mục và ảnh minh họa. | Owner | `Owner` thực hiện `POST / PUT / DELETE /api/products` thành công; sản phẩm bị vô hiệu hóa không còn trong danh sách chọn tạo biến thể mới; `Staff` gọi các method ghi nhận HTTP `403`. |
+| FR-PROD-01 | Must | Tạo, xem, cập nhật và vô hiệu hóa sản phẩm gồm tên, mô tả, danh mục và ảnh minh họa. | Owner | `Owner` thực hiện `POST /api/products`, `PUT /api/products/:id`, `DELETE /api/products/:id` thành công; sản phẩm bị vô hiệu hóa không còn trong danh sách chọn tạo biến thể mới; `Staff` gọi các method ghi nhận HTTP `403`. |
 | FR-PROD-02 | Must | Tạo, xem, cập nhật và vô hiệu hóa biến thể sản phẩm gồm tên biến thể, thuộc tính phân biệt (`size`, `color`…), mã SKU nội bộ, giá bán tham chiếu và giá vốn; khi tạo biến thể mới thì tự động khởi tạo số dư tồn kho ban đầu bằng `0`. | Owner | `Owner` tạo biến thể mới (`POST /api/products/:productId/variants`) với `sale_price >= 0`, `cost_price >= 0`; kiểm tra `GET /api/inventory/:variantId` thấy ngay số dư `0 / 0 / 0`. |
 | FR-PROD-03 | Must | Mã SKU nội bộ là duy nhất trên toàn hệ thống, do Chủ cửa hàng nhập khi tạo hoặc cập nhật biến thể sản phẩm. | Owner | Tạo hoặc sửa biến thể trùng mã `sku` đã tồn tại bị từ chối với HTTP `400/409` và giữ nguyên dữ liệu cũ. |
 | FR-PROD-04 | Must | Xem danh sách và chi tiết sản phẩm kèm biến thể; tìm kiếm theo tên sản phẩm, mã SKU nội bộ và lọc theo danh mục, phân trang. | Owner, Staff | Cả `Owner` và `Staff` gọi `GET /api/products?search=&category=` và `GET /api/products/:id` nhận đúng danh sách biến thể, SKU, giá bán và số dư tồn tương ứng. |
@@ -31,8 +31,8 @@ Mỗi yêu cầu chức năng được gán mã định danh duy nhất, độ �
 
 | ID | Ưu tiên | Mô tả yêu cầu | Vai trò | Tiêu chí nghiệm thu quan sát được |
 |---|---|---|---|---|
-| FR-CHAN-01 | Must | Khai báo và cập nhật thông tin 3 kênh bán mô phỏng (`Shopee`, `Lazada`, `TikTok Shop`) gồm mã kênh, tên kênh và tỷ lệ phí sàn cấu hình (đơn vị `%`, ví dụ `6,5%`). | Owner | `Owner` cập nhật `fee_rate` qua `PUT /api/channels/:id` thành công; giá trị âm hoặc `> 100` bị từ chối `400`; `Staff` gọi `POST/PUT /api/channels` nhận `403`. |
-| FR-CHAN-02 | Must | Tạo, sửa và bật/tắt ánh xạ từ mã SKU của từng kênh về biến thể nội bộ; khi ánh xạ được tạo mới hoặc kích hoạt lại thì tự động cập nhật biến thể và lưu giá vốn cho các dòng đơn đang tạm giữ cùng kênh và mã SKU đó. | Owner, Staff | Sau khi tạo mapping cho `(shopee, SP-AT-001-RED-M) -> AT-001-RED-M`, các dòng hàng chưa gắn SKU của đơn Shopee đang `on_hold` có mã `SP-AT-001-RED-M` được điền `variant_id` và `cost_price` của biến thể. |
+| FR-CHAN-01 | Must | Khai báo và cập nhật thông tin 3 kênh bán mô phỏng (`Shopee`, `Lazada`, `TikTok Shop`) gồm mã kênh, tên kênh và tỷ lệ phí sàn cấu hình (đơn vị `%`, ví dụ `6,5%`). | Owner | `Owner` cập nhật `fee_rate` qua `PUT /api/channels/:id` thành công; giá trị âm hoặc `> 100` bị từ chối `400`; `Staff` gọi `POST /api/channels` hoặc `PUT /api/channels/:id` nhận `403`. |
+| FR-CHAN-02 | Must | Tạo, sửa và bật/tắt ánh xạ từ mã SKU của từng kênh về biến thể nội bộ; khi ánh xạ được tạo mới hoặc kích hoạt lại thì tự động cập nhật biến thể và lưu giá vốn chỉ cho các dòng hàng chưa gắn biến thể (`variant_id IS NULL`) thuộc các đơn đang tạm giữ cùng kênh và mã SKU đó. | Owner, Staff | Sau khi tạo mapping cho `(shopee, SP-AT-001-RED-M) -> AT-001-RED-M`, các dòng hàng chưa gắn SKU (`variant_id IS NULL`) của đơn Shopee đang `on_hold` có mã `SP-AT-001-RED-M` được điền `variant_id` và `cost_price` của biến thể; các dòng đã ánh xạ trước đó không bị ghi đè giá vốn. |
 | FR-CHAN-03 | Must | Một SKU nội bộ gắn được với nhiều mã SKU từ nhiều kênh khác nhau (`1:N`), nhưng mỗi cặp `(kênh, mã SKU kênh)` chỉ ánh xạ tới duy nhất một biến thể nội bộ. | Hệ thống | Một biến thể `AT-001-RED-M` gắn được cả 3 mã của Shopee, Lazada, TikTok Shop; tạo trùng cặp `(channel_id, channel_sku_code)` đang hoạt động trả lỗi `409` (nếu bản ghi cũ đang `is_active = false` thì cập nhật kích hoạt lại). |
 | FR-CHAN-04 | Must | Ghi nhận các mã SKU kênh chưa có ánh xạ khi tiếp nhận đơn vào danh sách chờ xử lý; cho phép nhân viên ánh xạ vào biến thể nội bộ hoặc ẩn khỏi danh sách chờ. | Owner, Staff | Gọi `GET /api/unmapped-skus?status=pending` hiển thị đúng các mã chưa ánh xạ; gọi `POST /api/unmapped-skus/:id/resolve` với `action: "map"` tạo bản ghi mapping, cập nhật mọi dòng `unmapped_skus` cùng `(channel_id, channel_sku_code)` sang `mapped` và cập nhật các dòng đơn `on_hold` liên quan. |
 | FR-CHAN-05 | Must | Xem danh sách kênh bán mô phỏng và tỷ lệ phí sàn hiện hành để phục vụ bộ lọc đơn hàng, ánh xạ SKU và đối chiếu báo cáo. | Owner, Staff | Cả `Owner` và `Staff` gọi `GET /api/channels` trả HTTP `200` gồm đủ 3 kênh Shopee, Lazada, TikTok Shop. |
@@ -98,7 +98,7 @@ Mỗi yêu cầu chức năng được gán mã định danh duy nhất, độ �
 | ID | Nhóm (FURPS+) | Ưu tiên | Mô tả yêu cầu | Tiêu chí nghiệm thu quan sát được |
 |---|---|---|---|---|
 | NFR-01 | Security (Bảo mật) | Must | Mật khẩu lưu dạng băm `bcrypt`; API nội bộ bảo vệ bằng JWT có thời hạn; webhook dùng `X-Webhook-Key` riêng theo kênh; mọi truy vấn SQL dùng tham số hóa (parameterized query) chống SQL Injection. | Kiểm tra bảng `users` trong MySQL không có mật khẩu rõ; request sai JWT/key trả `401`, sai quyền trả `403`; nhập chuỗi độc hại như `' OR '1'='1` vào ô tìm kiếm/đăng nhập không vượt qua xác thực và không gây lỗi SQL. |
-| NFR-02 | Constraints (Kiến trúc & Stack) | Must | Tuân thủ đúng công nghệ của đề cương: Website quản trị ReactJS, ứng dụng di động Kotlin/Android Studio, Backend Node.js/Express và cơ sở dữ liệu MySQL dùng chung. | Mã nguồn trong `D:\OmniRoute\app` gồm đúng 4 thành phần ReactJS, Android Kotlin, Node.js/Express và schema MySQL; Web và Android kết nối cùng một backend/DB. |
+| NFR-02 | Constraints (Kiến trúc & Stack) | Must | Tuân thủ đúng công nghệ của đề cương: Website quản trị ReactJS, ứng dụng di động Kotlin/Android Studio, Backend Node.js/Express và cơ sở dữ liệu MySQL dùng chung. | Mã nguồn trong `app/` gồm đúng 4 thành phần ReactJS, Android Kotlin, Node.js/Express và schema MySQL; Web và Android kết nối cùng một backend/DB. |
 | NFR-03 | Interface (Chuẩn API) | Must | Chuẩn hóa giao thức RESTful JSON, dùng đúng HTTP status code (`200`, `201`, `400`, `401`, `403`, `404`, `409`, `500`) và cấu trúc wrapper `{ success, message, data, error_code }`. | Kiểm thử API cho các luồng thành công, thiếu quyền, dữ liệu sai và xung đột trạng thái đều trả đúng mã HTTP và cấu trúc JSON quy định. |
 | NFR-04 | Reliability (Ổn định & Toàn vẹn) | Must | Ràng buộc chống trùng ở tầng CSDL bằng `UNIQUE(channel_id, channel_order_id)` trên `orders` và `UNIQUE(channel_id, event_id)` trên `webhook_events`. | Gửi đồng thời hoặc gửi lặp các request trùng sự kiện/trùng mã đơn không tạo ra 2 bản ghi trùng trong bảng `orders` hoặc `webhook_events`. |
 | NFR-05 | Reliability (Ổn định & ACID) | Must | Các thao tác giữ tồn, gom đơn tạo đợt, bàn giao trừ tồn và kiểm kê kho phải chạy trong giao dịch MySQL (ACID) có khóa dòng liên quan. | Khi xảy ra lỗi giữa chừng (ví dụ 1 đơn trong nhóm gom đợt không hợp lệ), toàn bộ giao dịch được rollback, không để lệch dữ liệu giữa `orders`, `batches` và `inventory`. |
@@ -107,13 +107,13 @@ Mỗi yêu cầu chức năng được gán mã định danh duy nhất, độ �
 | NFR-08 | Reliability & Usability (Xử lý lỗi) | Must | Hiển thị thông báo lỗi tiếng Việt rõ nguyên nhân trên cả Web và Android khi mất mạng, lỗi xác thực hoặc lỗi quy tắc nghiệp vụ (`400`, `401`, `403`, `409`). | Khi gọi API bị lỗi (ví dụ bấm bàn giao đợt chưa đóng gói xong hoặc tắt server backend), Web và Android hiện thông báo rõ ràng, không treo hoặc văng ứng dụng (crash). |
 | NFR-09 | Supportability (Dữ liệu mẫu) | Must | Bộ dữ liệu mẫu (seed & simulator) bao phủ đủ 3 kênh (`Shopee`, `Lazada`, `TikTok Shop`), nhiều sản phẩm/biến thể, ánh xạ SKU, đơn đủ điều kiện, đơn thiếu ánh xạ/thiếu tồn, đợt xuất và đơn đã bàn giao. | Chạy script khởi tạo dữ liệu mẫu có sẵn đủ dữ liệu để trình diễn toàn bộ các ca kiểm tra từ nhận đơn, ánh xạ, giữ/trừ tồn, gom đợt đến báo cáo lợi nhuận. |
 | NFR-10 | Portability / Deployment (Triển khai) | Must | Triển khai thử nghiệm được backend/MySQL/website ngoài môi trường dev cục bộ và đóng gói file `.apk` Android cấu hình kết nối tới backend triển khai đó. | Truy cập được website qua URL triển khai thử nghiệm; cài file `.apk` lên máy ảo hoặc thiết bị Android thật, đăng nhập và thao tác được với cùng backend. |
-| NFR-11 | Performance (Hiệu năng) | Should | Thời gian phản hồi các API danh sách/báo cáo (có phân trang) đạt `≤ 3 giây` trên bộ dữ liệu mẫu; thao tác giữ tồn khi nhận đơn và trừ tồn khi bàn giao hoàn tất đồng bộ tức thời trong giao dịch để tránh bán trùng vượt tồn khả dụng. | Đo thời gian phản hồi bằng công cụ kiểm thử API trên bộ dữ liệu mẫu đều `≤ 3 giây`; gửi liên tiếp 2 đơn cho cùng 1 SKU không vượt quá tồn khả dụng thực tế. |
+| NFR-11 | Performance (Hiệu năng) | Should | Thời gian phản hồi các API danh sách/báo cáo (có phân trang) đạt `≤ 3 giây` trên bộ dữ liệu mẫu tiêu chuẩn (tối thiểu 50 biến thể, 100 đơn hàng, 10 yêu cầu đồng thời); thao tác giữ tồn khi nhận đơn và trừ tồn khi bàn giao hoàn tất đồng bộ tức thời trong giao dịch khóa dòng để tránh bán vượt tồn khả dụng. | Đo thời gian phản hồi bằng công cụ kiểm thử API trên bộ dữ liệu mẫu nêu trên đều `≤ 3 giây` (ghi rõ kích thước seed, bộ lọc và mức đồng thời); gửi **đồng thời (concurrent)** 2 đơn khác mã cùng mua đơn vị cuối cùng của 1 SKU thì đúng 1 đơn giữ được hàng (`ready_to_ship`), 1 đơn chuyển `on_hold (insufficient_stock)` và `available = 0`. |
 
 ---
 
 ## 2.5 Ngoài phạm vi (Out-of-scope)
 
-Các nội dung sau **nằm ngoài phạm vi** của đồ án OmniRoute:
+Các nội dung sau **nằm ngoài phạm vi** của đồ án BatchDock:
 1. Không quản lý đa kho, chuyển kho nội bộ hay quản lý bắt buộc sơ đồ vị trí kệ (`Vị trí kệ` ở Tuần 1 chỉ là thông tin khảo sát tùy chọn).
 2. Không kết nối Open API/OAuth trực tiếp với sàn Shopee, Lazada, TikTok Shop thật (chỉ dùng 3 bộ mô phỏng gửi API/webhook).
 3. Không tích hợp API hãng vận chuyển thật (tạo/in mã vận đơn thật, đồng bộ hành trình giao hàng ngoài hệ thống).
@@ -185,7 +185,7 @@ Ký hiệu quyền:
 4. **Ánh xạ SKU kênh về biến thể nội bộ:**
    - Tra cứu bản ghi đang hoạt động (`is_active = true`) trong `sku_channel_mappings` theo cặp `(channel_id, channel_sku_code)`.
    - Khi dòng hàng ánh xạ được về `variant_id`, hệ thống sao chép ngay `cost_price` hiện tại của biến thể đó vào `order_items.cost_price`.
-   - Nếu dòng hàng chưa có ánh xạ, `order_items.variant_id` và `order_items.cost_price` để `NULL`, đồng thời ghi nhận vào `unmapped_skus` (`status = pending`). Khi nhân viên tạo ánh xạ hoặc resolve (`action = "map"`), hệ thống điền `variant_id` và `cost_price` cho các dòng đơn đang `on_hold` có cùng kênh và mã SKU kênh.
+   - Nếu dòng hàng chưa có ánh xạ, `order_items.variant_id` và `order_items.cost_price` để `NULL`, đồng thời ghi nhận vào `unmapped_skus` (`status = pending`). Khi nhân viên tạo/kích hoạt ánh xạ hoặc resolve (`action = "map"`), hệ thống chỉ điền `variant_id` và chụp `cost_price` cho các dòng hàng chưa gắn biến thể (`variant_id IS NULL`) của đơn đang `on_hold` có cùng kênh và mã SKU kênh (không ghi đè giá vốn của các dòng đã ánh xạ trước đó).
 
 ### 4.2 Quy tắc tồn một kho, giữ hàng toàn đơn và xử lý đơn tạm giữ
 
@@ -324,25 +324,26 @@ Giả sử một đơn đã bàn giao gồm 2 dòng hàng, trong đó mỗi dòn
 | **Mục 5, 7a, PI 1.2, PI 2.1, PI 3.3, PI 3.4** | Quản lý tồn của một kho, cập nhật nhập/xuất, bảo đảm cập nhật tồn nhất quán | `FR-INV-01..07`, `NFR-05` | **H01 quy định**; việc chia 3 chỉ số `on_hand / reserved / available`, giữ tồn toàn đơn (all-or-nothing) và chỉ trừ `on_hand` khi bàn giao đợt xuất là quyết định thiết kế. |
 | **Mục 5, 7a, PI 1.2, PI 3.3** | Gom đơn theo quy tắc cố định (hãng vận chuyển) thành đợt xuất, lập phiếu nhặt, theo dõi nhặt, đóng gói, bàn giao | `FR-BAT-01..06` | **H01 quy định**; việc tách 5 bước tiến độ `created → picking → packing → packed → handed_over` (thêm `packed` trước `handed_over`) là quyết định thiết kế để chặn bàn giao khi chưa đóng gói xong. |
 | **Mục 5, 7a, PI 1.2, PI 2.1, PI 3.3, PI 3.4** | Báo cáo số đơn, doanh thu và lợi nhuận ước tính theo kênh/sản phẩm từ doanh thu trừ giá vốn và phí sàn theo tỷ lệ cấu hình | `FR-RPT-01..04` | **H01 quy định** công thức chung; việc chỉ tính đơn `handed_over`, lọc theo ngày bàn giao `UTC+7`, lưu `fee_rate_snapshot` và làm tròn phí từng dòng `HALF_UP` đến đồng là quyết định thiết kế để số liệu nhất quán. |
-| **PI 1.2 (phi chức năng)** | Bảo mật, ổn định, hiệu năng và dùng được trên Web/Android | Bảo mật: `NFR-01`; Ổn định: `NFR-04`, `NFR-05`, `NFR-08`; Hiệu năng: `NFR-11`; Dùng trên Web/Android: `NFR-02`, `NFR-06`, `NFR-07`, `NFR-10` | **H01 quy định** trực tiếp các tiêu chí phi chức năng của PI 1.2. |
+| **PI 1.2 (phi chức năng)** | Bảo mật, ổn định và dùng được trên Web/Android | Bảo mật: `NFR-01`; Ổn định: `NFR-04`, `NFR-05`, `NFR-08`; Dùng trên Web/Android: `NFR-02`, `NFR-06`, `NFR-07`, `NFR-10` | **H01 quy định** trực tiếp các tiêu chí phi chức năng của PI 1.2. |
+| *(Bổ sung chuẩn chất lượng)* | Ngưỡng thời gian phản hồi danh sách/báo cáo `≤ 3 giây` và toàn vẹn khóa dòng khi gửi đơn đồng thời | `NFR-11` | **Quyết định thiết kế bổ sung** theo chuẩn chất lượng hiệu năng (`PTTKHT` Bài 8, Bảng 8.4; `KTTKPM` Bài 2) để định lượng kiểm thử ở Tuần 9. |
 | **Mục 5, 7a, PI 2.2, PI 2.3, PI 3.2, PI 4.1, PI 4.2** | Website ReactJS, ứng dụng Android Kotlin, Node.js/Express, MySQL; API chuẩn; dữ liệu mẫu; triển khai thử nghiệm Web/API và cài đặt APK Android | `NFR-02`, `NFR-03`, `NFR-06..11` | **H01 quy định** toàn bộ stack, dữ liệu thử nghiệm và yêu cầu triển khai. |
 
 ---
 
 ## 7. Từ điển thuật ngữ (Glossary)
 
-Các thuật ngữ dưới đây được định nghĩa duy nhất và sử dụng thống nhất xuyên suốt toàn bộ tài liệu và mã nguồn của dự án OmniRoute:
+Các thuật ngữ dưới đây được định nghĩa duy nhất và sử dụng thống nhất xuyên suốt toàn bộ tài liệu và mã nguồn của dự án BatchDock:
 
-| Mã | Thuật ngữ / Ký hiệu | Định nghĩa thống nhất trong OmniRoute |
+| Mã | Thuật ngữ / Ký hiệu | Định nghĩa thống nhất trong BatchDock |
 |---|---|---|
-| `TERM-01` | **SKU nội bộ (`sku`)** | Mã định danh duy nhất của một biến thể sản phẩm (`product_variants`) dùng để quản lý tồn kho, nhặt hàng và báo cáo trong OmniRoute. |
+| `TERM-01` | **SKU nội bộ (`sku`)** | Mã định danh duy nhất của một biến thể sản phẩm (`product_variants`) dùng để quản lý tồn kho, nhặt hàng và báo cáo trong BatchDock. |
 | `TERM-02` | **SKU kênh (`channel_sku_code`)** | Mã sản phẩm/biến thể riêng trên từng kênh bán mô phỏng (`Shopee`, `Lazada`, `TikTok Shop`), được ánh xạ về một SKU nội bộ qua bảng `sku_channel_mappings`. |
 | `TERM-03` | **SKU chưa ánh xạ (`unmapped_sku`)** | Mã SKU kênh nhận từ webhook nhưng chưa có ánh xạ hoạt động về SKU nội bộ, làm đơn hàng bị chuyển sang trạng thái tạm giữ (`on_hold`). |
 | `TERM-04` | **Tồn thực tế (`on_hand`)** | Tổng số lượng hàng hóa thực tế đang có trong kho duy nhất của cửa hàng, chỉ giảm khi bàn giao đợt xuất (`commit`) hoặc điều chỉnh kiểm kê. |
 | `TERM-05` | **Tồn đã giữ (`reserved`)** | Số lượng hàng đã được giữ chỗ cho các đơn đủ điều kiện (`ready_to_ship`, `in_batch`, `picking`, `packed`) nhưng chưa bàn giao cho hãng vận chuyển. |
 | `TERM-06` | **Tồn khả dụng (`available`)** | Số lượng hàng còn có thể giữ cho đơn hàng mới, luôn được tính bằng `on_hand - reserved`. |
 | `TERM-07` | **Trạng thái nguồn (`channel_status`)** | Trạng thái gốc của đơn hàng do bộ mô phỏng sàn gửi sang (ví dụ `READY_TO_SHIP`, `SHIPPED`), tách biệt hoàn toàn với trạng thái xử lý kho nội bộ. |
-| `TERM-08` | **Trạng thái nội bộ (`status`)** | Trạng thái vận hành của đơn hàng trong kho OmniRoute (`pending`, `on_hold`, `confirmed`, `ready_to_ship`, `in_batch`, `picking`, `packed`, `handed_over`). |
+| `TERM-08` | **Trạng thái nội bộ (`status`)** | Trạng thái vận hành của đơn hàng trong kho BatchDock (`pending`, `on_hold`, `confirmed`, `ready_to_ship`, `in_batch`, `picking`, `packed`, `handed_over`). |
 | `TERM-09` | **Tạm giữ (`on_hold`)** | Trạng thái đơn hàng chưa đủ điều kiện giữ tồn do thiếu ánh xạ SKU (`unmapped_sku`) hoặc thiếu tồn khả dụng (`insufficient_stock`); đơn `on_hold` có lượng giữ tồn bằng `0`. |
 | `TERM-10` | **Đợt xuất (`batch`)** | Tập hợp các đơn `ready_to_ship` có cùng hãng vận chuyển (`shipping_carrier`) được gom chung để nhặt hàng, đóng gói và bàn giao qua 5 bước `created → picking → packing → packed → handed_over`. |
 | `TERM-11` | **Phiếu nhặt (`pick list`)** | Danh sách tổng hợp số lượng cần nhặt theo từng biến thể nội bộ (`batch_pick_items`) cộng dồn từ tất cả đơn hàng trong một đợt xuất. |

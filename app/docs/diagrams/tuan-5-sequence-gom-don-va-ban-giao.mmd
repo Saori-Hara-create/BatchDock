@@ -1,0 +1,80 @@
+sequenceDiagram
+    autonumber
+    participant UI as Nhân viên / Chủ CH<br/>(Web ReactJS / Android)
+    participant API as Batch Controller &<br/>JWT Middleware (Tầng 1)
+    participant SVC as Batch & Inventory<br/>Service (Tầng 2)
+    participant DB as Repository &<br/>MySQL 8.0 (Tầng 3)
+
+    Note over UI,DB: Giai đoạn 1 — Gom đơn cùng hãng vận chuyển trên Web ReactJS
+    UI->>API: POST /api/batches (shipping_carrier, order_ids)
+    API->>API: Xác thực JWT & kiểm tra dữ liệu đầu vào
+    API->>SVC: Yêu cầu tạo đợt xuất
+    SVC->>DB: BEGIN TRANSACTION + khóa các dòng orders
+    SVC->>DB: Kiểm tra tất cả đơn đều ready_to_ship, cùng hãng, batch_id IS NULL
+    alt Có ít nhất 1 đơn không hợp lệ
+        SVC->>DB: ROLLBACK
+        SVC-->>API: Lỗi xung đột gom đợt
+        API-->>UI: 409 BATCH_ORDER_INELIGIBLE
+    else Tất cả đơn hợp lệ
+        SVC->>DB: Tạo batches (created), gán batch_id, đơn -> in_batch
+        SVC->>DB: Cộng gộp batch_pick_items theo variant_id + COMMIT
+        SVC-->>API: Dữ liệu đợt xuất & phiếu nhặt
+        API-->>UI: 201 Created (đợt xuất & phiếu nhặt tổng hợp)
+    end
+
+    Note over UI,DB: Giai đoạn 2 — Nhặt hàng & đóng gói (Android trọng tâm / Web)
+    UI->>API: PUT /api/batches/:id/status (picking)
+    API->>SVC: Chuyển created -> picking
+    SVC->>DB: Cập nhật đợt & đơn -> picking + lưu người/thời điểm
+    SVC-->>API: Đợt đã sang picking
+    API-->>UI: 200 OK (status = picking)
+
+    loop Cập nhật phiếu nhặt theo từng SKU
+        UI->>API: PUT /api/batches/:id/pick-list (items)
+        API->>SVC: Kiểm tra đợt đang picking & 0 <= picked <= total
+        SVC->>DB: Cập nhật batch_pick_items.picked_quantity
+        SVC-->>API: Cập nhật phiếu nhặt thành công
+        API-->>UI: 200 OK
+    end
+
+    UI->>API: PUT /api/batches/:id/status (packing)
+    API->>SVC: Kiểm tra đã nhặt đủ 100% phiếu nhặt
+    alt Còn dòng chưa nhặt đủ (picked < total)
+        SVC-->>API: Lỗi chưa nhặt đủ hàng
+        API-->>UI: 409 BATCH_PICK_INCOMPLETE
+    else Đã nhặt đủ toàn bộ SKU
+        SVC->>DB: Cập nhật đợt sang packing + lưu picked_by/at
+        SVC-->>API: Đợt đã sang packing
+        API-->>UI: 200 OK (status = packing)
+    end
+
+    UI->>API: PUT /api/batches/:id/status (packed)
+    API->>SVC: Kiểm tra đợt đang ở trạng thái packing
+    alt Nhảy bước (đợt không ở trạng thái packing)
+        SVC-->>API: Lỗi chuyển trạng thái sai thứ tự
+        API-->>UI: 409 BATCH_INVALID_TRANSITION
+    else Hợp lệ (đã đóng kiện xong từng đơn)
+        SVC->>DB: Cập nhật đợt & toàn bộ đơn sang packed + COMMIT
+        SVC-->>API: Đợt & đơn đã sang packed
+        API-->>UI: 200 OK (status = packed)
+    end
+
+    Note over UI,DB: Giai đoạn 3 — Xác nhận bàn giao & trừ tồn 1 lần (Idempotent)
+    UI->>API: PUT /api/batches/:id/status (handed_over)
+    API->>SVC: Yêu cầu bàn giao đợt xuất
+    SVC->>DB: BEGIN TRANSACTION + khóa dòng batch, orders, inventory
+    alt Đợt đã ở trạng thái handed_over (gọi lặp)
+        SVC->>DB: ROLLBACK (không ghi thêm biến động)
+        SVC-->>API: Kết quả trạng thái hiện tại
+        API-->>UI: 200 OK (trả trạng thái hiện tại, không trừ tồn lần hai)
+    else Đợt chưa ở trạng thái packed
+        SVC->>DB: ROLLBACK
+        SVC-->>API: Lỗi chưa đóng gói xong
+        API-->>UI: 409 BATCH_INVALID_TRANSITION
+    else Đợt đang ở trạng thái packed
+        SVC->>DB: Lưu handed_over_at & fee_rate_snapshot cho từng đơn
+        SVC->>DB: Giảm on_hand & reserved đúng 1 lần + ghi inventory_transactions (commit)
+        SVC->>DB: Đợt & toàn bộ đơn -> handed_over + order_status_logs + COMMIT
+        SVC-->>API: Hoàn tất bàn giao & trừ tồn
+        API-->>UI: 200 OK (status = handed_over, đồng bộ Web & Android)
+    end

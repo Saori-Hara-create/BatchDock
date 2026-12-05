@@ -6,10 +6,10 @@ Làm rõ cách cửa hàng tiếp nhận đơn từ nhiều kênh (Shopee, Lazad
 
 ### 1.1 Hiện trạng bán đa kênh thủ công và phương pháp khảo sát
 
-- **Hạn chế của quy trình quản lý thủ công hiện nay** *(đối chiếu kết quả khảo sát N = 17 phiếu)*:
-  - *Hiệu quả thấp:* 88,2% (15/17) đang quản lý trực tiếp trên từng Seller Center kết hợp Excel/Google Sheet; 70,6% (12/17) gặp tình trạng chuyển qua lại nhiều trang quản trị dễ sót đơn hoặc xử lý trùng.
-  - *Thiếu đồng bộ dữ liệu:* 76,5% (13/17) đặt mã SKU riêng trên từng sàn nhưng dùng chung một kho; 82,4% (14/17) gặp rủi ro bán vượt tồn thực tế (oversell) do thiếu bảng ánh xạ tập trung và cơ chế giữ tồn tức thời.
-  - *Tốn công và chi phí vận hành:* 64,7% (11/17) phản ánh việc nhặt hàng rời rạc theo từng đơn/từng sàn gây mất thời gian di chuyển trong kho; 70,6% (12/17) khó tổng hợp nhanh doanh thu, giá vốn, phí sàn và lợi nhuận ước tính theo từng kênh.
+- **Hạn chế của quy trình quản lý thủ công hiện nay** *(thống kê trên bộ dữ liệu hỗn hợp `N = 17` trường hợp khảo sát gồm 4 phản hồi trực tiếp và 13 kịch bản mô phỏng)*:
+  - *Hiệu quả thấp:* 88,2% (15/17 trường hợp) quản lý trực tiếp trên từng Seller Center kết hợp Excel/Google Sheet; 70,6% (12/17) gặp tình trạng chuyển qua lại nhiều trang quản trị dễ sót đơn hoặc xử lý trùng.
+  - *Thiếu đồng bộ dữ liệu:* 76,5% (13/17 trường hợp) đặt mã SKU riêng trên từng sàn nhưng dùng chung một kho; 82,4% (14/17) gặp rủi ro bán vượt tồn thực tế (oversell) do thiếu bảng ánh xạ tập trung và cơ chế giữ tồn tức thời.
+  - *Tốn công và chi phí vận hành:* 64,7% (11/17 trường hợp) phản ánh việc nhặt hàng rời rạc theo từng đơn/từng sàn gây mất thời gian di chuyển trong kho; 70,6% (12/17) khó tổng hợp nhanh doanh thu, giá vốn, phí sàn và lợi nhuận ước tính theo từng kênh.
 - **Phương pháp khảo sát:** Phân tích yêu cầu đề cương H01 kết hợp khảo sát trực tuyến bằng **Google Forms** gồm 5 phần, 13 câu hỏi bắt buộc (liên kết: https://forms.gle/qGGsQLyAHkWZqui7A, thu thập ngày 24–25/11/2026 với N = 17 phiếu gồm 13 kịch bản mẫu mô phỏng đặc trưng và 4 phản hồi trực tiếp từ người tham gia). Xem bảng thống kê đầy đủ tại [phiếu và kết quả khảo sát nghiệp vụ](app/docs/phieu-khao-sat-nghiep-vu.md).
 
 ## 2. Vai trò tham gia

@@ -46,13 +46,17 @@ Lưu tài khoản và thời điểm ở mỗi lần chuyển trạng thái. Yê
 
 ```mermaid
 flowchart TD
-    A["Shopee, Lazada hoặc TikTok Shop gửi webhook"] --> B["Xác thực kênh và chuẩn hóa sự kiện"]
-    B --> C{"Sự kiện đã xử lý theo kênh và event_id?"}
-    C -->|Có| D["Ghi log lượt gửi lại"]
+    A["Shopee, Lazada hoặc TikTok Shop gửi webhook"] --> B{"Xác thực X-Webhook-Key<br/>và chuẩn hóa payload hợp lệ?"}
+    B -->|"Sai khóa (401) / Lỗi dữ liệu (400)"| B_ERR["Từ chối (401/400); ghi webhook_logs nếu đã xác thực khóa"]
+    B -->|"Hợp lệ"| C{"Sự kiện đã xử lý theo kênh và event_id?"}
+    C -->|Có| D["Ghi log duplicate_event (200)"]
     C -->|Chưa| E{"Loại sự kiện"}
-    E -->|Cập nhật trạng thái| F["Tìm đơn theo kênh và mã đơn, cập nhật trạng thái kênh nếu mới hơn"]
+    E -->|Cập nhật trạng thái| F{"Tìm đơn & so sánh channel_status_at"}
+    F -->|"Chưa có đơn"| F409["Trả 409 ORDER_NOT_FOUND (không lưu event_id)"]
+    F -->|"Cũ hơn / bằng"| F_STALE["Bỏ qua (200 ignored_stale), ghi log & event_id"]
+    F -->|"Mới hơn"| F_OK["Cập nhật channel_status (200 updated), giữ nguyên status kho & tồn"]
     E -->|Tạo đơn| G{"Đơn đã tồn tại theo kênh và mã đơn?"}
-    G -->|Có| H["Giữ đơn hiện có và ghi log"]
+    G -->|Có| H["Giữ đơn hiện có, ghi log duplicate_order & event_id (200)"]
     G -->|Chưa| P["Tạo đơn"]
     P --> I["Kiểm tra toàn bộ ánh xạ SKU và tồn khả dụng"]
     I -->|Thiếu ánh xạ hoặc tồn| J["Đưa đơn vào on_hold"]
@@ -63,7 +67,7 @@ flowchart TD
     M --> N["Ghi giảm tồn và đưa đơn vào báo cáo"]
 ```
 
-Quy tắc phản hồi theo [hợp đồng API](api-contract.md#7-webhook-simulator). Khi tìm đơn để cập nhật, simulator gửi lại nếu sự kiện đến trước khi đơn được tạo. Trạng thái nguồn nằm ở `channel_status`. Luồng xử lý kho dùng trường `status` riêng.
+Quy tắc phản hồi theo [hợp đồng API](api-contract.md#7-webhook--simulator) và kiến trúc tuần tự chi tiết tại [thiết kế kiến trúc](architecture.md#4-sơ-đồ-tuần-tự-3-tầng-cho-các-luồng-nghiệp-vụ-trọng-tâm). Khi tìm đơn để cập nhật, simulator gửi lại nếu sự kiện đến trước khi đơn được tạo (`409 ORDER_NOT_FOUND`). Trạng thái nguồn nằm ở `channel_status`. Luồng xử lý kho dùng trường `status` riêng.
 
 ## 5. Ánh xạ SKU
 

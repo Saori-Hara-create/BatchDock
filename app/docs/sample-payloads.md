@@ -63,7 +63,7 @@ Xác thực bằng API key qua header `X-Webhook-Key`. Mỗi kênh simulator đ�
 | `recipient_address.name` | `buyer_name` |
 | `recipient_address.phone` | `buyer_phone` |
 | `recipient_address.full_address` | `buyer_address` |
-| `item_list[].model_sku` | `items[].channel_sku_code` |
+| `item_list[].model_sku` | `items[].channel_sku_code` *(ưu tiên `model_sku`; chỉ dùng `item_sku` khi `model_sku` rỗng; rỗng cả hai trả `400 VALIDATION_ERROR`)* |
 | `item_list[].item_name` | `items[].item_name` |
 | `item_list[].model_quantity_purchased` | `items[].quantity` |
 | `item_list[].model_discounted_price` | `items[].unit_price` |
@@ -207,9 +207,11 @@ Ví dụ đơn Shopee sau khi adapter chuẩn hóa. `event_id`, `event_type` và
 }
 ```
 
-## 6. Ví dụ cập nhật trạng thái Shopee
+## 6. Ví dụ sự kiện cập nhật trạng thái (`ORDER_STATUS_CHANGE`) cho cả 3 kênh
 
-Gửi payload sau đến `POST /api/webhook/shopee` sau khi đã gửi đơn mẫu ở mục 2. Sự kiện có mã riêng và diễn ra lúc 11:00 ngày 22/11/2026 theo giờ Việt Nam.
+Các ví dụ dưới đây đều mô phỏng sự kiện cập nhật trạng thái nguồn diễn ra lúc **11:00 ngày 22/11/2026 theo giờ Việt Nam (`2026-11-22T04:00:00Z` / Unix `1795320000`)**, gửi sau khi đơn tương ứng đã được tạo ở Mục 2–4. Hệ thống chỉ cập nhật `channel_status` và `channel_status_at`, giữ nguyên trạng thái kho nội bộ và tồn kho.
+
+### 6.1 Shopee — `POST /api/webhook/shopee`
 
 ```json
 {
@@ -221,7 +223,33 @@ Gửi payload sau đến `POST /api/webhook/shopee` sau khi đã gửi đơn m�
 }
 ```
 
-Chỉ cập nhật trạng thái nguồn, giữ nguyên trạng thái kho và tồn. Nếu chưa có đơn, simulator nhận `409 ORDER_NOT_FOUND` và có thể gửi lại sau khi tạo đơn. Sự kiện cũ hơn hoặc bằng thời điểm trạng thái đã lưu trả `ignored_stale`.
+### 6.2 Lazada — `POST /api/webhook/lazada`
+
+```json
+{
+  "event_id": "lazada-event-20261122-002",
+  "event_type": "ORDER_STATUS_CHANGE",
+  "order_id": "LZ-20261122-0001",
+  "status": "ready_to_ship",
+  "updated_at": "2026-11-22T11:00:00+07:00"
+}
+```
+
+### 6.3 TikTok Shop — `POST /api/webhook/tiktok`
+
+```json
+{
+  "event_id": "tiktok-event-20261122-002",
+  "event_type": "ORDER_STATUS_CHANGE",
+  "timestamp": 1795320000,
+  "data": {
+    "order_id": "TT-577820261122",
+    "order_status": "IN_TRANSIT"
+  }
+}
+```
+
+Nếu chưa có đơn trong hệ thống, bộ mô phỏng nhận `409 ORDER_NOT_FOUND` và có thể gửi lại sau khi tạo đơn. Sự kiện có thời điểm cũ hơn hoặc bằng `channel_status_at` đã lưu trả `200` với `result: "ignored_stale"`.
 
 ## 7. Response mẫu
 
@@ -270,6 +298,56 @@ Chỉ cập nhật trạng thái nguồn, giữ nguyên trạng thái kho và t�
     "result": "duplicate_event",
     "channel_order_id": "SH20261122001"
   }
+}
+```
+
+### Gửi sự kiện tạo mới trùng mã đơn đã tồn tại — 200
+
+```json
+{
+  "success": true,
+  "message": "Order already exists for channel",
+  "data": {
+    "event_id": "shopee-event-20261122-009",
+    "result": "duplicate_order",
+    "order_id": 1,
+    "channel_order_id": "SH20261122001"
+  }
+}
+```
+
+### Bỏ qua sự kiện cập nhật trạng thái cũ hơn — 200
+
+```json
+{
+  "success": true,
+  "message": "Stale status event ignored",
+  "data": {
+    "event_id": "shopee-event-20261122-003",
+    "result": "ignored_stale",
+    "order_id": 1,
+    "channel_order_id": "SH20261122001"
+  }
+}
+```
+
+### Sự kiện cập nhật đến trước khi có đơn — 409
+
+```json
+{
+  "success": false,
+  "message": "Order not found for status update; retry after ORDER_CREATED",
+  "error_code": "ORDER_NOT_FOUND"
+}
+```
+
+### Thiếu hoặc sai khóa xác thực kênh — 401
+
+```json
+{
+  "success": false,
+  "message": "Invalid or missing X-Webhook-Key",
+  "error_code": "WEBHOOK_KEY_INVALID"
 }
 ```
 

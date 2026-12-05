@@ -1,0 +1,35 @@
+flowchart LR
+    classDef nodeBox fill:#FAFAFA,stroke:#627D98,stroke-width:1.4px,color:#111;
+    classDef art fill:#FFFFFF,stroke:#2B579A,stroke-width:1.2px,color:#111;
+    classDef sim fill:#FFF6E5,stroke:#B76E00,stroke-width:1.2px,color:#111;
+    classDef db fill:#E8F4EA,stroke:#2E6B3E,stroke-width:1.5px,color:#111;
+
+    subgraph N_WEB["«device» Máy tính Chủ cửa hàng / Nhân viên"]
+        BR["«executionEnvironment»<br/>Trình duyệt Chrome / Edge<br/>(≥ 1280×720)<br/>Website ReactJS (SPA)"]:::art
+    end
+
+    subgraph N_AND["«device» Thiết bị / Máy ảo Android"]
+        APK["«artifact»<br/>Ứng dụng BatchDock APK<br/>(Kotlin + Retrofit/OkHttp)<br/>Cấu hình BASE_URL"]:::art
+    end
+
+    subgraph N_SIM["«executionEnvironment» Môi trường chạy Bộ mô phỏng"]
+        SIM["«artifact»<br/>3 Simulator Scripts<br/>Shopee / Lazada / TikTok Shop<br/>(Gửi JSON + X-Webhook-Key)"]:::sim
+    end
+
+    subgraph N_APP["«server» Máy chủ Ứng dụng (Cloud / VPS / Hosting)"]
+        direction TB
+        FE_HOST["«artifact»<br/>Web Build Tĩnh ReactJS<br/>(HTML / CSS / JS)"]:::art
+        API_SRV["«executionEnvironment»<br/>Node.js + Express REST API<br/>(Cổng HTTPS 443 / 3000)<br/>JWT + 3 Adapters + Services"]:::art
+    end
+
+    subgraph N_DB["«server» Máy chủ Cơ sở dữ liệu"]
+        MYSQL[("«database»<br/>MySQL 8.0 Server<br/>Cổng 3306 (utf8mb4)<br/>Cơ sở dữ liệu batchdock")]:::db
+    end
+
+    BR -->|"HTTPS (tải SPA)"| FE_HOST
+    BR -->|"HTTPS / REST JSON<br/>Authorization: Bearer JWT"| API_SRV
+    APK -->|"HTTPS / REST JSON<br/>Authorization: Bearer JWT"| API_SRV
+    SIM -->|"HTTPS POST /api/webhook/:channel<br/>Header: X-Webhook-Key"| API_SRV
+    API_SRV -->|"TCP / MySQL (3306)<br/>Connection Pool + ACID"| MYSQL
+
+    class N_WEB,N_AND,N_SIM,N_APP,N_DB nodeBox;

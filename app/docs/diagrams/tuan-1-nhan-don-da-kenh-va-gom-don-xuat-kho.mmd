@@ -11,7 +11,7 @@ flowchart TD
         A["Gửi sự kiện đơn qua webhook<br/>(ORDER_CREATED / ORDER_STATUS_CHANGE)"]:::step
     end
 
-    subgraph L_SYS["Làn 2: Hệ thống OmniRoute — Tiếp nhận &amp; Kiểm tra (Tự động)"]
+    subgraph L_SYS["Làn 2: Hệ thống BatchDock — Tiếp nhận &amp; Kiểm tra (Tự động)"]
         B{"Xác thực khóa kênh và<br/>chuẩn hóa payload hợp lệ?"}:::decision
         B_ERR["Từ chối yêu cầu;<br/>ghi nhật ký lỗi nếu payload sai"]:::err
         C{"Sự kiện đã xử lý theo<br/>kênh và event_id?"}:::decision
@@ -29,7 +29,7 @@ flowchart TD
         K["Nhặt đủ theo phiếu nhặt,<br/>đóng kiện từng đơn và xác nhận bàn giao"]:::step
     end
 
-    subgraph L_SYS2["Làn 2 (tiếp): Hệ thống OmniRoute — Chốt kho &amp; Báo cáo (Tự động)"]
+    subgraph L_SYS2["Làn 2 (tiếp): Hệ thống BatchDock — Chốt kho &amp; Báo cáo (Tự động)"]
         L["Ghi giảm tồn đúng một lần,<br/>lưu tỷ lệ phí và đưa vào báo cáo"]:::step
     end
 

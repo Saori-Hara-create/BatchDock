@@ -2,7 +2,7 @@
 
 ## 1. Mục tiêu phân tích yêu cầu
 
-Cụ thể hóa kết quả khảo sát nghiệp vụ ở [Tuần 1](Tuan_1_Khao_sat_nghiep_vu.md) thành bộ yêu cầu phần mềm đầy đủ cho đồ án **OmniRoute** theo **PI 1.2** và **Mục 9 — Tuần 2** của đề cương `H01`:
+Cụ thể hóa kết quả khảo sát nghiệp vụ ở [Tuần 1](Tuan_1_Khao_sat_nghiep_vu.md) thành bộ yêu cầu phần mềm đầy đủ cho đồ án **BatchDock** theo **PI 1.2** và **Mục 9 — Tuần 2** của đề cương `H01`:
 
 - Chốt danh mục yêu cầu chức năng (`FR-*`) và phi chức năng (`NFR-*`) có mã định danh và tiêu chí nghiệm thu quan sát được.
 - Chốt ma trận phân quyền Chủ cửa hàng (`Owner`) / Nhân viên (`Staff`) và phân định rõ ranh giới thao tác giữa **Website quản trị ReactJS** và **Ứng dụng Android Kotlin**.
@@ -74,7 +74,7 @@ Ký hiệu: **✅ Toàn quyền (Xem & Thao tác)** | **👁️ Chỉ xem** | **
 2. **Tồn một kho & giữ hàng toàn đơn:**
    - Số dư luôn thỏa `available = on_hand - reserved`. Nhập kho tăng `on_hand` và `available`; kiểm kê từ chối nếu `new_on_hand < reserved`.
    - Cộng dồn số lượng theo từng `variant_id` trong đơn trước khi kiểm tra tồn; giữ toàn bộ (`confirmed → ready_to_ship`) trong 1 giao dịch MySQL hoặc đưa cả đơn vào `on_hold` (`hold_reason` là `unmapped_sku` hoặc `insufficient_stock`, lượng giữ bằng `0`).
-   - Sau khi ánh xạ bù SKU (cập nhật ngược `variant_id` và snapshot `cost_price` vào dòng đơn `on_hold`) hoặc nhập kho, nhân viên bấm kiểm tra lại đơn (`PUT /api/orders/:id/status`); gọi lặp trên đơn đã `ready_to_ship` không giữ tồn lần hai.
+   - Sau khi ánh xạ bù SKU (chỉ cập nhật ngược `variant_id` và snapshot `cost_price` vào các dòng đơn `on_hold` chưa gắn SKU `variant_id IS NULL`) hoặc nhập kho, nhân viên bấm kiểm tra lại đơn (`PUT /api/orders/:id/status`); gọi lặp trên đơn đã `ready_to_ship` không giữ tồn lần hai.
 3. **Gom đợt xuất & bàn giao trừ tồn đúng một lần:**
    - Chỉ gom các đơn `ready_to_ship`, cùng `shipping_carrier` và `batch_id IS NULL`; vi phạm bất kỳ đơn nào trả `409` và rollback cả nhóm.
    - Tiến độ bắt buộc tuần tự `created → picking → packing → packed → handed_over` (nhảy bước hoặc chưa nhặt đủ trả `409`).
@@ -115,7 +115,7 @@ Lợi nhuận ước tính tổng     = tổng R_i − tổng C_i − tổng F_i
 
 ## 6. Đối chiếu đề cương H01 (PI 1.2) và các quy ước thiết kế
 
-- **Độ bao phủ H01:** Toàn bộ yêu cầu chức năng (sản phẩm/SKU, nhận đơn qua API mô phỏng 3 sàn, quản lý tồn một kho, gom đơn theo hãng vận chuyển, báo cáo lợi nhuận ước tính) và các tiêu chí phi chức năng của PI 1.2 (**bảo mật**, **ổn định**, **hiệu năng**, **dùng được trên Web/Android**) đều được ánh xạ 1-1 sang `43 FR` và `11 NFR` tại [Mục 6 của requirements.md](app/docs/requirements.md#6-đối-chiếu-yêu-cầu-với-đề-cương-h01).
+- **Độ bao phủ H01:** Toàn bộ yêu cầu chức năng (sản phẩm/SKU, nhận đơn qua API mô phỏng 3 sàn, quản lý tồn một kho, gom đơn theo hãng vận chuyển, báo cáo lợi nhuận ước tính) và các tiêu chí phi chức năng của PI 1.2 (**bảo mật**, **ổn định**, **dùng được trên Web/Android** — kèm `NFR-11` bổ sung ngưỡng hiệu năng `≤ 3 giây` và tranh chấp đồng thời) đều được ánh xạ đầy đủ sang `43 FR` và `11 NFR` tại [Mục 6 của requirements.md](app/docs/requirements.md#6-đối-chiếu-yêu-cầu-với-đề-cương-h01).
 - **Từ điển thuật ngữ:** 15 thuật ngữ cốt lõi của hệ thống được định nghĩa thống nhất tại [Mục 7 — Glossary](app/docs/requirements.md#7-từ-điển-thuật-ngữ-glossary).
 
 ### Các quy ước và giả định thiết kế đã thống nhất

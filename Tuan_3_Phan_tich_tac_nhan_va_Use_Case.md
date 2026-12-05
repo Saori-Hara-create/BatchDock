@@ -2,7 +2,7 @@
 
 ## 1. Mục tiêu tuần 3
 
-Từ bộ yêu cầu đã chốt ở [Tuần 2](Tuan_2_Phan_tich_yeu_cau.md) và [app/docs/requirements.md](app/docs/requirements.md), thực hiện phân tích tác nhân và xây dựng sơ đồ Use Case cho đồ án **OmniRoute** theo **Mục 9 — Tuần 3** và phần 1 của **PI 1.3** trong đề cương `H01`:
+Từ bộ yêu cầu đã chốt ở [Tuần 2](Tuan_2_Phan_tich_yeu_cau.md) và [app/docs/requirements.md](app/docs/requirements.md), thực hiện phân tích tác nhân và xây dựng sơ đồ Use Case cho đồ án **BatchDock** theo **Mục 9 — Tuần 3** và phần 1 của **PI 1.3** trong đề cương `H01`:
 
 - Xác định rõ vai trò, quyền hạn và nền tảng tương tác của **Chủ cửa hàng (`Owner`)**, **Nhân viên (`Staff`)** và **3 bộ mô phỏng kênh bán (`Shopee`, `Lazada`, `TikTok Shop`)**.
 - Dựng sơ đồ Use Case bao phủ trọn vẹn 7 nhóm chức năng: xác thực/phân quyền, sản phẩm/SKU/ánh xạ, tiếp nhận đơn mô phỏng, xử lý đơn tập trung, tồn kho một kho, gom đơn/đợt xuất và báo cáo lợi nhuận ước tính.
@@ -24,7 +24,7 @@ Bản danh mục chi tiết đầy đủ kèm bảng truy vết nằm tại [tà
 
 ### 3.1 Sơ đồ Use Case tổng quát
 
-![Sơ đồ Use Case tổng quát hệ thống OmniRoute](app/docs/diagrams/tuan-3-use-case-tong-quat.png)
+![Sơ đồ Use Case tổng quát hệ thống BatchDock](app/docs/diagrams/tuan-3-use-case-tong-quat.png)
 
 [Mã nguồn Mermaid có thể chỉnh sửa](app/docs/diagrams/tuan-3-use-case-tong-quat.mmd)
 
