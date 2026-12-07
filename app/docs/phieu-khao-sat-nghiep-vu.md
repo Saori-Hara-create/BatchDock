@@ -5,7 +5,10 @@
 - **Biểu mẫu khảo sát trực tuyến (Google Forms):** https://forms.gle/qGGsQLyAHkWZqui7A
 - **Thời gian thu thập dữ liệu:** `24/11/2026 – 25/11/2026`
 - **Cấu trúc phiếu:** 5 phần (Phần A – Phần E), gồm **13 câu hỏi bắt buộc** (2 câu chọn nhiều đáp án, 11 câu trắc nghiệm một lựa chọn).
-- **Quy mô mẫu thu thập (`N = 17` phiếu):** Bao gồm 13 kịch bản mẫu mô phỏng đặc trưng các quy mô cửa hàng đa kênh và 4 phản hồi trực tiếp từ người tham gia khảo sát qua liên kết công khai (chế độ ẩn danh, không thu thập thông tin cá nhân).
+- **Quy mô và tách bạch nguồn dữ liệu (`N = 17` bản ghi trên biểu mẫu):**
+  - **Nhóm 1 — Phản hồi khảo sát trực tiếp (`n = 4` phiếu):** Do người tham gia thực tế điền qua liên kết công khai (ẩn danh), phản ánh trực tiếp vướng mắc vận hành đa kênh thực tế (dùng định tính làm căn cứ hiện trạng).
+  - **Nhóm 2 — Kịch bản nghiệp vụ mô phỏng (`n = 13` kịch bản):** Các tình huống đại diện 3 quy mô cửa hàng (`< 30`, `30–100`, `> 100` đơn/ngày) do tác giả chuẩn hóa để kiểm chứng đầy đủ các nhánh nghiệp vụ `G1–G5`.
+- **Lưu ý phương pháp luận:** Bảng thống kê 13 câu hỏi bên dưới trình bày tần suất tổng hợp trên bộ **17 tình huống đối chiếu (`4` phản hồi thực tế + `13` kịch bản mô phỏng)** nhằm phục vụ đối chiếu và chốt giả định thiết kế hệ thống — **không** diễn giải như tỷ lệ suy rộng của một cuộc khảo sát thực địa cỡ mẫu lớn. Khi hoàn thiện Chương 2 bản nộp cuối, sinh viên có thể bổ sung thêm phản hồi thực tế từ các chủ shop ngoài thực địa để thay thế phần kịch bản giả lập.
 
 ---
 
@@ -138,14 +141,14 @@
 
 ## 3. Kết luận rút ra cho thiết kế hệ thống BatchDock
 
-*Các tỷ lệ dưới đây được tổng hợp trên bộ dữ liệu hỗn hợp `N = 17` trường hợp khảo sát (gồm **4 phản hồi trực tiếp** và **13 kịch bản mẫu mô phỏng**) dùng để đối chiếu và xác nhận các giả định thiết kế:*
+*Các tần suất bên dưới phản ánh kết quả tổng hợp trên bộ `17` tình huống đối chiếu nghiệp vụ (**4 phản hồi trực tiếp** + **13 kịch bản mô phỏng**), dùng làm căn cứ định hướng và xác nhận các giả định thiết kế `G1–G5` (không dùng để suy rộng thống kê thực địa):*
 
-1. **Nhu cầu tập trung hóa và đồng bộ SKU/tồn kho là trọng tâm:** `88,2%` (15/17 trường hợp) quản lý thủ công qua Seller Center kết hợp Excel/Google Sheet; `82,4%` (14/17) phản ánh rủi ro bán vượt tồn do lệch mã SKU giữa các sàn và `76,5%` (13/17) cần cơ chế quy đổi SKU kênh về SKU nội bộ chung.
+1. **Nhu cầu tập trung hóa và đồng bộ SKU/tồn kho là trọng tâm:** `15/17` tình huống đối chiếu cho thấy quy trình thủ công qua Seller Center kết hợp Excel/Google Sheet; `14/17` nêu rõ rủi ro bán vượt tồn do lệch mã SKU giữa các sàn và `13/17` cần cơ chế quy đổi SKU kênh về SKU nội bộ chung.
 2. **Xác nhận các quy tắc nghiệp vụ kho (`G5`):**
-   - Tạm giữ toàn đơn (`on_hold`) khi có dòng thiếu ánh xạ/tồn thay vì giữ một phần: **`82,4%` (14/17)** đồng thuận.
-   - Giữ tồn (`reserved`) khi đủ điều kiện và chỉ trừ tồn thực tế (`on_hand`) lúc bàn giao: **`70,6%` (12/17)** đồng thuận.
-   - Gom đợt theo hãng vận chuyển (**`76,5%`**, 13/17) và nhặt gộp theo SKU nội bộ rồi chia kiện từng đơn (**`82,4%`**, 14/17).
+   - Tạm giữ toàn đơn (`on_hold`) khi có dòng thiếu ánh xạ/tồn thay vì giữ một phần (`14/17` tình huống đối chiếu).
+   - Giữ tồn (`reserved`) khi đủ điều kiện và chỉ trừ tồn thực tế (`on_hand`) lúc bàn giao (`12/17` tình huống đối chiếu).
+   - Gom đợt theo hãng vận chuyển (`13/17`) và nhặt gộp theo SKU nội bộ rồi chia kiện từng đơn (`14/17`).
 3. **Xác nhận phân quyền và phân công Web / Android (`G2`, `G3`, `G4`):**
-   - Cả Owner và Staff cùng ánh xạ SKU (`76,5%`), cùng nhập kho nhưng chỉ Owner kiểm kê (`70,6%`).
-   - Ứng dụng Android tập trung tra cứu và thao tác trực tiếp tại kho thay vì nhân đôi toàn bộ quản trị Web (`76,5%`).
-   - Báo cáo lợi nhuận ước tính chỉ tính đơn đã bàn giao, lưu vết tỷ lệ phí lúc bàn giao và giới hạn quyền xem giá vốn/lợi nhuận cho Chủ cửa hàng (`76,5%`).
+   - Cả Owner và Staff cùng ánh xạ SKU (`13/17`), cùng nhập kho nhưng chỉ Owner kiểm kê (`12/17`).
+   - Ứng dụng Android tập trung tra cứu và thao tác trực tiếp tại kho thay vì nhân đôi toàn bộ quản trị Web (`13/17`).
+   - Báo cáo lợi nhuận ước tính chỉ tính đơn đã bàn giao, lưu vết tỷ lệ phí lúc bàn giao và giới hạn quyền xem giá vốn/lợi nhuận cho Chủ cửa hàng (`13/17`).

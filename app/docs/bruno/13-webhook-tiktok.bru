@@ -1,0 +1,43 @@
+meta {
+  name: 13 - Webhook TikTok ORDER_CREATED
+  type: http
+  seq: 13
+}
+
+post {
+  url: {{baseUrl}}/webhook/tiktok
+  body: json
+  auth: none
+}
+
+headers {
+  X-Webhook-Key: {{tiktokKey}}
+}
+
+body:json {
+  {
+    "event_id": "tiktok-bruno-demo-001",
+    "event_type": "ORDER_CREATED",
+    "timestamp": 1795316400,
+    "data": {
+      "order_id": "TT-BRUNO-001",
+      "order_status": "AWAITING_SHIPMENT",
+      "create_time": 1795316400,
+      "shipping_provider": "J&T Express",
+      "recipient_address": {
+        "full_name": "Lê Văn Demo",
+        "phone_number": "0923456789",
+        "address_detail": "789 Hai Bà Trưng, Q.Bình Thạnh, TP.HCM"
+      },
+      "line_items": [
+        {
+          "seller_sku": "TT-AT-003-WHITE-S",
+          "product_name": "Áo polo trắng S",
+          "quantity": 2,
+          "sale_price": 200000
+        }
+      ],
+      "total_amount": 400000
+    }
+  }
+}

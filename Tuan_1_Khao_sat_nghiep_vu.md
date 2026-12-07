@@ -6,11 +6,13 @@ Làm rõ cách cửa hàng tiếp nhận đơn từ nhiều kênh (Shopee, Lazad
 
 ### 1.1 Hiện trạng bán đa kênh thủ công và phương pháp khảo sát
 
-- **Hạn chế của quy trình quản lý thủ công hiện nay** *(thống kê trên bộ dữ liệu hỗn hợp `N = 17` trường hợp khảo sát gồm 4 phản hồi trực tiếp và 13 kịch bản mô phỏng)*:
-  - *Hiệu quả thấp:* 88,2% (15/17 trường hợp) quản lý trực tiếp trên từng Seller Center kết hợp Excel/Google Sheet; 70,6% (12/17) gặp tình trạng chuyển qua lại nhiều trang quản trị dễ sót đơn hoặc xử lý trùng.
-  - *Thiếu đồng bộ dữ liệu:* 76,5% (13/17 trường hợp) đặt mã SKU riêng trên từng sàn nhưng dùng chung một kho; 82,4% (14/17) gặp rủi ro bán vượt tồn thực tế (oversell) do thiếu bảng ánh xạ tập trung và cơ chế giữ tồn tức thời.
-  - *Tốn công và chi phí vận hành:* 64,7% (11/17 trường hợp) phản ánh việc nhặt hàng rời rạc theo từng đơn/từng sàn gây mất thời gian di chuyển trong kho; 70,6% (12/17) khó tổng hợp nhanh doanh thu, giá vốn, phí sàn và lợi nhuận ước tính theo từng kênh.
-- **Phương pháp khảo sát:** Phân tích yêu cầu đề cương H01 kết hợp khảo sát trực tuyến bằng **Google Forms** gồm 5 phần, 13 câu hỏi bắt buộc (liên kết: https://forms.gle/qGGsQLyAHkWZqui7A, thu thập ngày 24–25/11/2026 với N = 17 phiếu gồm 13 kịch bản mẫu mô phỏng đặc trưng và 4 phản hồi trực tiếp từ người tham gia). Xem bảng thống kê đầy đủ tại [phiếu và kết quả khảo sát nghiệp vụ](app/docs/phieu-khao-sat-nghiep-vu.md).
+- **Phương pháp khảo sát và phân tách nguồn dữ liệu:** Phân tích yêu cầu đề cương H01 kết hợp khảo sát trực tuyến bằng **Google Forms** gồm 5 phần, 13 câu hỏi bắt buộc (liên kết: https://forms.gle/qGGsQLyAHkWZqui7A, thu thập ngày 24–25/11/2026). Để bảo đảm trung thực khoa học về cỡ mẫu, dữ liệu thu được được tách bạch rõ thành hai nguồn:
+  1. **Nguồn khảo sát trực tiếp (`n = 4` phản hồi từ người tham gia thực tế):** Ghi nhận định tính các khó khăn thực tế khi bán đồng thời trên Shopee/Lazada/TikTok Shop — gồm thao tác rời rạc trên từng Seller Center kết hợp bảng tính Excel, đặt mã SKU khác nhau theo sàn gây khó kiểm soát tồn chung và khó chốt nhanh lợi nhuận theo từng kênh.
+  2. **Nguồn kịch bản nghiệp vụ mô phỏng (`n = 13` kịch bản đại diện các quy mô cửa hàng `< 30`, `30–100` và `> 100` đơn/ngày):** Xây dựng nhằm kiểm chứng đầy đủ các tình huống biên về quy tắc giữ tồn toàn đơn, gom đơn theo hãng vận chuyển và phân quyền Web/Android (`G1–G5`).
+- **Tổng hợp các vướng mắc nghiệp vụ cốt lõi cần giải quyết** *(không sử dụng tỷ lệ gộp của bộ hỗn hợp `4 + 13 = 17` tình huống làm tỷ lệ thống kê khảo sát thực địa thuần túy; chi tiết bảng tần suất từng câu hỏi xem tại [phiếu và kết quả khảo sát nghiệp vụ](app/docs/phieu-khao-sat-nghiep-vu.md))*:
+  - *Hiệu quả thấp:* Quy trình thủ công trên nhiều Seller Center kết hợp Excel/Google Sheet (`15/17` tình huống đối chiếu) dễ sót đơn hoặc xử lý trùng khi chuyển qua lại nhiều màn hình (`12/17`).
+  - *Thiếu đồng bộ dữ liệu:* Mỗi sàn đặt mã SKU riêng trong khi dùng chung một kho (`13/17` tình huống đối chiếu), làm phát sinh rủi ro bán vượt tồn thực tế (oversell) nếu thiếu bảng ánh xạ tập trung và giữ tồn tức thời (`14/17`).
+  - *Tốn công và chi phí vận hành:* Nhặt hàng rời rạc theo từng đơn/từng sàn làm tăng thời gian di chuyển trong kho (`11/17` tình huống đối chiếu) và khó tổng hợp nhanh doanh thu, giá vốn, phí sàn, lợi nhuận ước tính theo kênh (`12/17`).
 
 ## 2. Vai trò tham gia
 

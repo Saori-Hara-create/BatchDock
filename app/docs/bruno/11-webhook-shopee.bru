@@ -1,0 +1,44 @@
+meta {
+  name: 11 - Webhook Shopee ORDER_CREATED
+  type: http
+  seq: 11
+}
+
+post {
+  url: {{baseUrl}}/webhook/shopee
+  body: json
+  auth: none
+}
+
+headers {
+  X-Webhook-Key: {{shopeeKey}}
+}
+
+body:json {
+  {
+    "event_id": "shopee-bruno-demo-001",
+    "event_type": "ORDER_CREATED",
+    "order_sn": "SH-BRUNO-001",
+    "order_status": "READY_TO_SHIP",
+    "create_time": 1795316400,
+    "update_time": 1795316400,
+    "shipping_carrier": "GHN",
+    "buyer_username": "buyer_bruno",
+    "recipient_address": {
+      "name": "Nguyễn Văn Demo",
+      "phone": "0901234567",
+      "full_address": "123 Lê Lợi, Q.1, TP.HCM"
+    },
+    "item_list": [
+      {
+        "item_id": 100001,
+        "item_name": "Áo thun basic",
+        "item_sku": "SP-AT-001-RED-M",
+        "model_sku": "SP-AT-001-RED-M",
+        "model_quantity_purchased": 2,
+        "model_discounted_price": 150000
+      }
+    ],
+    "total_amount": 300000
+  }
+}

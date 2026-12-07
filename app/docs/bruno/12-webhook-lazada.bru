@@ -1,0 +1,39 @@
+meta {
+  name: 12 - Webhook Lazada ORDER_CREATED
+  type: http
+  seq: 12
+}
+
+post {
+  url: {{baseUrl}}/webhook/lazada
+  body: json
+  auth: none
+}
+
+headers {
+  X-Webhook-Key: {{lazadaKey}}
+}
+
+body:json {
+  {
+    "event_id": "lazada-bruno-demo-001",
+    "event_type": "ORDER_CREATED",
+    "order_id": "LZ-BRUNO-001",
+    "status": "pending",
+    "created_at": "2026-11-22T10:00:00+07:00",
+    "updated_at": "2026-11-22T10:00:00+07:00",
+    "shipping_provider": "GHN",
+    "customer_name": "Trần Thị Demo",
+    "customer_phone": "0912345678",
+    "shipping_address": "456 Nguyễn Huệ, Q.3, TP.HCM",
+    "order_items": [
+      {
+        "sku": "LZ-AT-001-RED-M",
+        "name": "Áo thun basic Đỏ M",
+        "quantity": 3,
+        "paid_price": 145000
+      }
+    ],
+    "payment_total": 435000
+  }
+}

@@ -1,0 +1,15 @@
+meta {
+  name: 09 - Orders List
+  type: http
+  seq: 9
+}
+
+get {
+  url: {{baseUrl}}/orders?page=1&limit=20
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}

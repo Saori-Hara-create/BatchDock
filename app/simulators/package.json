@@ -1,0 +1,13 @@
+{
+  "name": "batchdock-simulators",
+  "version": "0.7.0",
+  "private": true,
+  "type": "module",
+  "description": "3 simulated marketplace webhook senders (Shopee, Lazada, TikTok Shop) for BatchDock",
+  "scripts": {
+    "shopee": "node shopee.js",
+    "lazada": "node lazada.js",
+    "tiktok": "node tiktok.js",
+    "all": "node run-all.js"
+  }
+}
