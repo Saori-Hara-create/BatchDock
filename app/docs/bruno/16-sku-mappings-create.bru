@@ -1,0 +1,23 @@
+meta {
+  name: 16 - SKU Mapping Create (1:N)
+  type: http
+  seq: 16
+}
+
+post {
+  url: {{baseUrl}}/sku-mappings
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "channel_id": 1,
+    "variant_id": 1,
+    "channel_sku_code": "SP-AT-001-RED-M-PROMO"
+  }
+}

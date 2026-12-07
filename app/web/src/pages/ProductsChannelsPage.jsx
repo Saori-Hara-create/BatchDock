@@ -33,6 +33,7 @@ export function ProductsChannelsPage({ currentUser }) {
 
   const [feeModal, setFeeModal] = useState(null);
   const [feeRateInput, setFeeRateInput] = useState('');
+  const [confirmTarget, setConfirmTarget] = useState(null);
 
   const loadAll = useCallback(async (searchText = '', keepSelectedId = null) => {
     setLoading(true);
@@ -115,13 +116,22 @@ export function ProductsChannelsPage({ currentUser }) {
     }
   }
 
-  async function handleDeleteProduct(p) {
+  async function handleConfirmDisable() {
+    if (!confirmTarget) return;
+    const { type, item } = confirmTarget;
+    setConfirmTarget(null);
     setError('');
     setNotice('');
     try {
-      await apiRequest(`/products/${p.id}`, { method: 'DELETE' });
-      setNotice(`Đã vô hiệu hóa sản phẩm "${p.name}".`);
-      await loadAll(search);
+      if (type === 'product') {
+        await apiRequest(`/products/${item.id}`, { method: 'DELETE' });
+        setNotice(`Đã vô hiệu hóa sản phẩm "${item.name}".`);
+        await loadAll(search);
+      } else if (type === 'variant' && selectedProduct) {
+        await apiRequest(`/variants/${item.id}`, { method: 'DELETE' });
+        setNotice(`Đã vô hiệu hóa biến thể ${item.sku}.`);
+        await selectProduct(selectedProduct.id);
+      }
     } catch (err) {
       setError(err.message);
     }
@@ -167,19 +177,6 @@ export function ProductsChannelsPage({ currentUser }) {
         setNotice(`Đã tạo biến thể ${res.data.sku} và tự động khởi tạo tồn kho (0/0/0).`);
       }
       setVarModalOpen(false);
-      await selectProduct(selectedProduct.id);
-    } catch (err) {
-      setError(err.message);
-    }
-  }
-
-  async function handleDeleteVariant(v) {
-    if (!selectedProduct) return;
-    setError('');
-    setNotice('');
-    try {
-      await apiRequest(`/variants/${v.id}`, { method: 'DELETE' });
-      setNotice(`Đã vô hiệu hóa biến thể ${v.sku}.`);
       await selectProduct(selectedProduct.id);
     } catch (err) {
       setError(err.message);
@@ -294,7 +291,7 @@ export function ProductsChannelsPage({ currentUser }) {
                             <button
                               type="button"
                               className="btn btn-danger-outline btn-sm"
-                              onClick={() => handleDeleteProduct(p)}
+                              onClick={() => setConfirmTarget({ type: 'product', item: p })}
                             >
                               Ẩn
                             </button>
@@ -365,7 +362,7 @@ export function ProductsChannelsPage({ currentUser }) {
                                 <button
                                   type="button"
                                   className="btn btn-danger-outline btn-sm"
-                                  onClick={() => handleDeleteVariant(v)}
+                                  onClick={() => setConfirmTarget({ type: 'variant', item: v })}
                                 >
                                   Tắt
                                 </button>
@@ -603,6 +600,40 @@ export function ProductsChannelsPage({ currentUser }) {
             </button>
           </div>
         </form>
+      </ModalDialog>
+
+      <ModalDialog
+        open={Boolean(confirmTarget)}
+        title={
+          confirmTarget?.type === 'product'
+            ? 'Xác nhận vô hiệu hóa sản phẩm'
+            : 'Xác nhận tắt biến thể SKU'
+        }
+        onClose={() => setConfirmTarget(null)}
+      >
+        <div className="dlg-body">
+          <p style={{ margin: 0, lineHeight: 1.5 }}>
+            {confirmTarget?.type === 'product' ? (
+              <>
+                Bạn có chắc muốn vô hiệu hóa (ẩn mềm) sản phẩm <strong>{confirmTarget.item.name}</strong>? Dữ liệu
+                đơn hàng và lịch sử kho cũ vẫn được giữ nguyên.
+              </>
+            ) : confirmTarget ? (
+              <>
+                Bạn có chắc muốn tắt biến thể <strong className="mono">{confirmTarget.item.sku}</strong> (
+                {confirmTarget.item.variant_name})? Biến thể đã tắt sẽ không dùng cho ánh xạ mới.
+              </>
+            ) : null}
+          </p>
+        </div>
+        <div className="dlg-foot">
+          <button type="button" className="btn btn-secondary" onClick={() => setConfirmTarget(null)}>
+            Hủy
+          </button>
+          <button type="button" className="btn btn-danger-outline" onClick={handleConfirmDisable}>
+            Xác nhận vô hiệu hóa
+          </button>
+        </div>
       </ModalDialog>
     </>
   );

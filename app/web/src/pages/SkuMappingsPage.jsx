@@ -22,6 +22,7 @@ export function SkuMappingsPage() {
   const [mapModalOpen, setMapModalOpen] = useState(false);
   const [resolveTarget, setResolveTarget] = useState(null);
   const [editingMapping, setEditingMapping] = useState(null);
+  const [confirmAction, setConfirmAction] = useState(null);
   const [mapForm, setMapForm] = useState({ channel_id: '', channel_sku_code: '', variant_id: '' });
 
   const loadData = useCallback(async () => {
@@ -43,13 +44,13 @@ export function SkuMappingsPage() {
       setUnmapped(unmapRes.data || []);
       setChannels(chanRes.data || []);
 
-      const allVariants = [];
-      for (const p of prodRes.data || []) {
-        const vRes = await apiRequest(`/products/${p.id}/variants`);
-        for (const v of vRes.data || []) {
-          allVariants.push({ ...v, product_name: p.name });
-        }
-      }
+      const prodList = prodRes.data || [];
+      const variantResponses = await Promise.all(
+        prodList.map((p) => apiRequest(`/products/${p.id}/variants`).then((vRes) => ({ p, vRes }))),
+      );
+      const allVariants = variantResponses.flatMap(({ p, vRes }) =>
+        (vRes.data || []).map((v) => ({ ...v, product_name: p.name })),
+      );
       setVariants(allVariants);
     } catch (err) {
       setError(err.message);
@@ -138,27 +139,23 @@ export function SkuMappingsPage() {
     }
   }
 
-  async function handleDeactivate(id) {
+  async function handleExecuteConfirm() {
+    if (!confirmAction) return;
+    const { type, item } = confirmAction;
+    setConfirmAction(null);
     setError('');
     setNotice('');
     try {
-      await apiRequest(`/sku-mappings/${id}`, { method: 'DELETE' });
-      setNotice('Đã tắt ánh xạ SKU (is_active = 0).');
-      await loadData();
-    } catch (err) {
-      setError(err.message);
-    }
-  }
-
-  async function handleIgnoreUnmapped(u) {
-    setError('');
-    setNotice('');
-    try {
-      await apiRequest(`/unmapped-skus/${u.id}/resolve`, {
-        method: 'POST',
-        body: { action: 'ignore' },
-      });
-      setNotice(`Đã ẩn bản ghi #${u.id} (${u.channel_sku_code}) sang trạng thái ignored.`);
+      if (type === 'deactivate') {
+        await apiRequest(`/sku-mappings/${item.id}`, { method: 'DELETE' });
+        setNotice(`Đã tắt ánh xạ SKU ${item.channel_sku_code} (is_active = 0).`);
+      } else if (type === 'ignore') {
+        await apiRequest(`/unmapped-skus/${item.id}/resolve`, {
+          method: 'POST',
+          body: { action: 'ignore' },
+        });
+        setNotice(`Đã ẩn bản ghi #${item.id} (${item.channel_sku_code}) sang trạng thái ignored.`);
+      }
       await loadData();
     } catch (err) {
       setError(err.message);
@@ -253,7 +250,7 @@ export function SkuMappingsPage() {
                           <button
                             type="button"
                             className="btn btn-danger-outline btn-sm"
-                            onClick={() => handleDeactivate(m.id)}
+                            onClick={() => setConfirmAction({ type: 'deactivate', item: m })}
                           >
                             Tắt
                           </button>
@@ -314,7 +311,7 @@ export function SkuMappingsPage() {
                           <button
                             type="button"
                             className="btn btn-secondary btn-sm"
-                            onClick={() => handleIgnoreUnmapped(u)}
+                            onClick={() => setConfirmAction({ type: 'ignore', item: u })}
                           >
                             Bỏ qua
                           </button>
@@ -406,6 +403,42 @@ export function SkuMappingsPage() {
             </button>
           </div>
         </form>
+      </ModalDialog>
+
+      <ModalDialog
+        open={Boolean(confirmAction)}
+        title={
+          confirmAction?.type === 'deactivate'
+            ? 'Xác nhận tắt ánh xạ SKU'
+            : 'Xác nhận bỏ qua mã SKU chưa ánh xạ'
+        }
+        onClose={() => setConfirmAction(null)}
+      >
+        <div className="dlg-body">
+          <p style={{ margin: 0, lineHeight: 1.5 }}>
+            {confirmAction?.type === 'deactivate' ? (
+              <>
+                Bạn có chắc muốn tắt ánh xạ <strong className="mono">{confirmAction.item.channel_sku_code}</strong> →{' '}
+                <strong className="mono">{confirmAction.item.internal_sku}</strong>? Các đơn đã ánh xạ trước đó không
+                bị ảnh hưởng; có thể kích hoạt lại khi tạo lại cùng cặp mã.
+              </>
+            ) : confirmAction ? (
+              <>
+                Bạn có chắc muốn chuyển bản ghi <strong className="mono">#{confirmAction.item.id}</strong> (
+                <strong className="mono">{confirmAction.item.channel_sku_code}</strong>) sang trạng thái{' '}
+                <span className="mono">ignored</span>? Chỉ bản ghi này bị ẩn khỏi hàng đợi chờ xử lý.
+              </>
+            ) : null}
+          </p>
+        </div>
+        <div className="dlg-foot">
+          <button type="button" className="btn btn-secondary" onClick={() => setConfirmAction(null)}>
+            Hủy
+          </button>
+          <button type="button" className="btn btn-danger-outline" onClick={handleExecuteConfirm}>
+            Xác nhận
+          </button>
+        </div>
       </ModalDialog>
     </>
   );

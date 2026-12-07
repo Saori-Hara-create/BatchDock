@@ -1,0 +1,23 @@
+meta {
+  name: 14 - Products Create (Owner)
+  type: http
+  seq: 14
+}
+
+post {
+  url: {{baseUrl}}/products
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "name": "Áo khoác gió BatchDock",
+    "category": "Áo",
+    "description": "Sản phẩm mẫu tạo từ Bruno"
+  }
+}

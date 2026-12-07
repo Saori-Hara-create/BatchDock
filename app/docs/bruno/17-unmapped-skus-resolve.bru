@@ -1,0 +1,22 @@
+meta {
+  name: 17 - Unmapped SKU Resolve (map)
+  type: http
+  seq: 17
+}
+
+post {
+  url: {{baseUrl}}/unmapped-skus/1/resolve
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "action": "map",
+    "variant_id": 4
+  }
+}

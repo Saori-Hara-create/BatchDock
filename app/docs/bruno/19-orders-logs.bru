@@ -1,0 +1,15 @@
+meta {
+  name: 19 - Order Status Logs
+  type: http
+  seq: 19
+}
+
+get {
+  url: {{baseUrl}}/orders/1/logs
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}

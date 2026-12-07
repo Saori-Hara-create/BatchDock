@@ -1,0 +1,28 @@
+meta {
+  name: 15 - Variant Create (Auto Inventory 0/0/0)
+  type: http
+  seq: 15
+}
+
+post {
+  url: {{baseUrl}}/products/1/variants
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "sku": "AT-001-MINT-L",
+    "variant_name": "Xanh Mint - L",
+    "attributes_json": {
+      "color": "Xanh Mint",
+      "size": "L"
+    },
+    "sale_price": 165000,
+    "cost_price": 85000
+  }
+}

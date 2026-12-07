@@ -1,0 +1,25 @@
+meta {
+  name: 18 - Webhook Shopee ORDER_STATUS_CHANGE
+  type: http
+  seq: 18
+}
+
+post {
+  url: {{baseUrl}}/webhook/shopee
+  body: json
+  auth: none
+}
+
+headers {
+  X-Webhook-Key: {{shopeeKey}}
+}
+
+body:json {
+  {
+    "event_id": "shopee-bruno-status-001",
+    "event_type": "ORDER_STATUS_CHANGE",
+    "order_sn": "SH-BRUNO-001",
+    "order_status": "SHIPPED",
+    "update_time": 1795320000
+  }
+}
