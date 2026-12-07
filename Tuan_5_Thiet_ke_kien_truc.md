@@ -21,6 +21,8 @@ Website ReactJS và ứng dụng Android Kotlin kết nối qua cùng REST API b
 
 ![Sơ đồ kiến trúc thành phần hệ thống BatchDock](app/docs/diagrams/tuan-5-kien-truc-thanh-phan.png)
 
+*Hình 3.1: Sơ đồ kiến trúc thành phần 3 tầng hệ thống BatchDock.*
+
 [Mã nguồn Mermaid có thể chỉnh sửa](app/docs/diagrams/tuan-5-kien-truc-thanh-phan.mmd)
 
 ### 2.2 Thiết kế 3 Adapter chuẩn hóa kênh bán
@@ -35,17 +37,23 @@ Website ReactJS và ứng dụng Android Kotlin kết nối qua cùng REST API b
 
 ![Sơ đồ tuần tự tiếp nhận đơn và giữ tồn toàn đơn](app/docs/diagrams/tuan-5-sequence-nhan-don-va-giu-ton.png)
 
+*Hình 3.2: Sơ đồ tuần tự 3 tầng — Tiếp nhận đơn, chống trùng và giữ tồn toàn đơn.*
+
 [Mã nguồn Mermaid có thể chỉnh sửa](app/docs/diagrams/tuan-5-sequence-nhan-don-va-giu-ton.mmd)
 
 ### 2.4 Sơ đồ tuần tự 3 tầng — Gom đơn theo hãng, nhặt–đóng gói và bàn giao trừ tồn 1 lần
 
 ![Sơ đồ tuần tự gom đơn và bàn giao đợt xuất](app/docs/diagrams/tuan-5-sequence-gom-don-va-ban-giao.png)
 
+*Hình 3.3: Sơ đồ tuần tự 3 tầng — Gom đơn theo hãng vận chuyển, nhặt–đóng gói và bàn giao trừ tồn một lần.*
+
 [Mã nguồn Mermaid có thể chỉnh sửa](app/docs/diagrams/tuan-5-sequence-gom-don-va-ban-giao.mmd)
 
 ### 2.5 Sơ đồ triển khai (Deployment Diagram)
 
 ![Sơ đồ triển khai hệ thống BatchDock](app/docs/diagrams/tuan-5-so-do-trien-khai.png)
+
+*Hình 3.4: Sơ đồ triển khai hệ thống BatchDock (Web ReactJS, Android Kotlin, Node.js/Express, MySQL 8.0 và 3 bộ mô phỏng).*
 
 [Mã nguồn Mermaid có thể chỉnh sửa](app/docs/diagrams/tuan-5-so-do-trien-khai.mmd)
 

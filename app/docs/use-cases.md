@@ -91,7 +91,7 @@ Toàn bộ **20 Use Case (`UC-01..UC-20`)** dưới đây bao phủ đủ **43/4
 |---|---|---|---|---|---|
 | **UC-14** | Xem số dư tồn kho và lịch sử biến động tồn | Owner, Staff | Web, Android | `FR-INV-01`, `FR-INV-05` | Xem tồn kho (`on_hand`, `reserved`, `available = on_hand - reserved`), lọc hàng sắp hết và tra cứu sổ cái biến động (`GET /api/inventory`, `/:variantId/transactions`). |
 | **UC-15** | Nhập kho bổ sung (`stock_in`) | Owner, Staff | Web, Android | `FR-INV-02`, `FR-INV-05` | Nhập thêm hàng (`quantity > 0`, bắt buộc lý do) qua `POST /api/inventory/stock-in`; tăng `on_hand` và `available`, giữ nguyên `reserved` và ghi lịch sử `stock_in`. |
-| **UC-16** | Điều chỉnh / kiểm kê tồn kho (`adjustment`) | Owner | Web | `FR-INV-03`, `FR-INV-05` | Đặt lại số đếm thực tế `new_on_hand` qua `POST /api/inventory/adjustment`; chặn nếu `new_on_hand < reserved` (`400/409`), tính lại `available` và ghi lịch sử `adjustment`. |
+| **UC-16** | Điều chỉnh / kiểm kê tồn kho (`adjustment`) | Owner | Web | `FR-INV-03`, `FR-INV-05` | Đặt lại số đếm thực tế `new_on_hand` qua `POST /api/inventory/adjustment`; chặn nếu `new_on_hand < reserved` (`409 INVENTORY_BELOW_RESERVED`, còn thiếu trường/sai kiểu trả `400 VALIDATION_ERROR`), tính lại `available` và ghi lịch sử `adjustment`. |
 
 ### 3.6 Nhóm 6 — Gom đơn và quản lý đợt xuất kho
 
@@ -113,14 +113,14 @@ Toàn bộ **20 Use Case (`UC-01..UC-20`)** dưới đây bao phủ đủ **43/4
 
 | Nhóm yêu cầu (`requirements.md`) | Danh sách mã FR | Số FR | Use Case bao phủ | Độ phủ |
 |---|---|---:|---|---:|
-| 1.1 Xác thực & tài khoản | `FR-AUTH-01`, `02`, `03`, `04`, `05` | 5 | `UC-01`, `UC-02` | 5/5 (100%) |
-| 1.2 Sản phẩm, biến thể & SKU | `FR-PROD-01`, `02`, `03`, `04` | 4 | `UC-03`, `UC-04` | 4/4 (100%) |
-| 1.3 Kênh bán & ánh xạ SKU | `FR-CHAN-01`, `02`, `03`, `04`, `05` | 5 | `UC-05`, `UC-06`, `UC-07`, `UC-08` | 5/5 (100%) |
-| 1.4 Simulator & webhook | `FR-SIM-01`, `02`, `03`, `04`, `05`, `06`, `07` | 7 | `UC-09`, `UC-10`, `UC-11` | 7/7 (100%) |
-| 1.5 Danh sách & xử lý đơn | `FR-ORD-01`, `02`, `03`, `04`, `05` | 5 | `UC-12`, `UC-13` | 5/5 (100%) |
-| 1.6 Tồn kho một kho | `FR-INV-01`, `02`, `03`, `04`, `05`, `06`, `07` | 7 | `UC-14`, `UC-15`, `UC-16`, `UC-09`, `UC-13`, `UC-18` | 7/7 (100%) |
-| 1.7 Gom đơn & đợt xuất | `FR-BAT-01`, `02`, `03`, `04`, `05`, `06` | 6 | `UC-17`, `UC-18` | 6/6 (100%) |
-| 1.8 Báo cáo lợi nhuận | `FR-RPT-01`, `02`, `03`, `04` | 4 | `UC-19`, `UC-20` | 4/4 (100%) |
+| 1.1 Xác thực & tài khoản | `FR-AUTH-01`, `FR-AUTH-02`, `FR-AUTH-03`, `FR-AUTH-04`, `FR-AUTH-05` | 5 | `UC-01`, `UC-02` | 5/5 (100%) |
+| 1.2 Sản phẩm, biến thể & SKU | `FR-PROD-01`, `FR-PROD-02`, `FR-PROD-03`, `FR-PROD-04` | 4 | `UC-03`, `UC-04` | 4/4 (100%) |
+| 1.3 Kênh bán & ánh xạ SKU | `FR-CHAN-01`, `FR-CHAN-02`, `FR-CHAN-03`, `FR-CHAN-04`, `FR-CHAN-05` | 5 | `UC-05`, `UC-06`, `UC-07`, `UC-08` | 5/5 (100%) |
+| 1.4 Simulator & webhook | `FR-SIM-01`, `FR-SIM-02`, `FR-SIM-03`, `FR-SIM-04`, `FR-SIM-05`, `FR-SIM-06`, `FR-SIM-07` | 7 | `UC-09`, `UC-10`, `UC-11` | 7/7 (100%) |
+| 1.5 Danh sách & xử lý đơn | `FR-ORD-01`, `FR-ORD-02`, `FR-ORD-03`, `FR-ORD-04`, `FR-ORD-05` | 5 | `UC-12`, `UC-13` | 5/5 (100%) |
+| 1.6 Tồn kho một kho | `FR-INV-01`, `FR-INV-02`, `FR-INV-03`, `FR-INV-04`, `FR-INV-05`, `FR-INV-06`, `FR-INV-07` | 7 | `UC-14`, `UC-15`, `UC-16`, `UC-09`, `UC-13`, `UC-18` | 7/7 (100%) |
+| 1.7 Gom đơn & đợt xuất | `FR-BAT-01`, `FR-BAT-02`, `FR-BAT-03`, `FR-BAT-04`, `FR-BAT-05`, `FR-BAT-06` | 6 | `UC-17`, `UC-18` | 6/6 (100%) |
+| 1.8 Báo cáo lợi nhuận | `FR-RPT-01`, `FR-RPT-02`, `FR-RPT-03`, `FR-RPT-04` | 4 | `UC-19`, `UC-20` | 4/4 (100%) |
 | **Tổng cộng** | **43 mã FR** | **43** | **20 Use Case (`UC-01..UC-20`)** | **43/43 (100%)** |
 
 ---

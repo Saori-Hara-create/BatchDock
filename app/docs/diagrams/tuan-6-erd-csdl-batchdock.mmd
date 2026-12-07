@@ -1,0 +1,205 @@
+erDiagram
+    users {
+        int_unsigned id PK "AUTO_INCREMENT"
+        varchar_50 username UK "NOT NULL"
+        varchar_120 email UK "NOT NULL"
+        varchar_255 password_hash "NOT NULL, bcrypt"
+        enum role "owner | staff, NOT NULL"
+        varchar_120 full_name "NOT NULL"
+        tinyint_1 is_active "DEFAULT 1"
+        datetime created_at "NOT NULL, UTC"
+        datetime updated_at "NOT NULL, UTC"
+    }
+
+    products {
+        int_unsigned id PK "AUTO_INCREMENT"
+        varchar_200 name "NOT NULL"
+        text description "NULL"
+        varchar_100 category "NULL"
+        varchar_500 image_url "NULL"
+        tinyint_1 is_active "DEFAULT 1"
+        datetime created_at "NOT NULL, UTC"
+        datetime updated_at "NOT NULL, UTC"
+    }
+
+    product_variants {
+        int_unsigned id PK "AUTO_INCREMENT"
+        int_unsigned product_id FK "NOT NULL"
+        varchar_80 sku UK "NOT NULL, SKU nội bộ"
+        varchar_150 variant_name "NOT NULL"
+        json attributes_json "NULL"
+        decimal_12_0 sale_price "NOT NULL, CHECK >= 0"
+        decimal_12_0 cost_price "NOT NULL, CHECK >= 0"
+        tinyint_1 is_active "DEFAULT 1"
+        datetime created_at "NOT NULL, UTC"
+        datetime updated_at "NOT NULL, UTC"
+    }
+
+    channels {
+        int_unsigned id PK "AUTO_INCREMENT"
+        varchar_30 code UK "shopee | lazada | tiktok"
+        varchar_100 name "NOT NULL"
+        decimal_5_2 fee_rate "CHECK 0..100"
+        tinyint_1 is_active "DEFAULT 1"
+        datetime created_at "NOT NULL, UTC"
+        datetime updated_at "NOT NULL, UTC"
+    }
+
+    sku_channel_mappings {
+        int_unsigned id PK "AUTO_INCREMENT"
+        int_unsigned variant_id FK "NOT NULL"
+        int_unsigned channel_id FK "NOT NULL, UK(channel,sku)"
+        varchar_120 channel_sku_code "NOT NULL, UK(channel,sku)"
+        tinyint_1 is_active "DEFAULT 1"
+        datetime created_at "NOT NULL, UTC"
+        datetime updated_at "NOT NULL, UTC"
+    }
+
+    unmapped_skus {
+        int_unsigned id PK "AUTO_INCREMENT"
+        int_unsigned channel_id FK "NOT NULL"
+        varchar_120 channel_sku_code "NOT NULL"
+        int_unsigned order_id FK "NOT NULL"
+        enum status "pending | mapped | ignored"
+        int_unsigned mapped_variant_id FK "NULL"
+        datetime created_at "NOT NULL, UTC"
+        datetime resolved_at "NULL"
+    }
+
+    orders {
+        int_unsigned id PK "AUTO_INCREMENT"
+        varchar_100 channel_order_id "NOT NULL, UK(channel,order)"
+        int_unsigned channel_id FK "NOT NULL, UK(channel,order)"
+        enum status "8 trạng thái kho (xem erd.md)"
+        varchar_60 channel_status "NOT NULL"
+        datetime channel_status_at "NOT NULL, UTC"
+        varchar_40 hold_reason "NULL: unmapped_sku|insufficient_stock"
+        datetime handed_over_at "NULL, UTC"
+        decimal_5_2 fee_rate_snapshot "NULL, CHECK 0..100"
+        varchar_80 shipping_carrier "NOT NULL"
+        varchar_150 buyer_name "NOT NULL"
+        varchar_30 buyer_phone "NOT NULL"
+        text buyer_address "NOT NULL"
+        decimal_12_0 total_amount "NOT NULL, CHECK >= 0"
+        longtext raw_payload "NOT NULL"
+        int_unsigned batch_id FK "NULL"
+        datetime channel_created_at "NOT NULL, UTC"
+        datetime created_at "NOT NULL, UTC"
+        datetime updated_at "NOT NULL, UTC"
+    }
+
+    order_items {
+        int_unsigned id PK "AUTO_INCREMENT"
+        int_unsigned order_id FK "NOT NULL"
+        int_unsigned variant_id FK "NULL khi chưa ánh xạ"
+        varchar_120 channel_sku_code "NOT NULL"
+        varchar_255 item_name "NOT NULL"
+        int quantity "NOT NULL, CHECK > 0"
+        decimal_12_0 unit_price "NOT NULL, CHECK >= 0"
+        decimal_12_0 cost_price "NULL, snapshot ánh xạ lần đầu"
+        datetime created_at "NOT NULL, UTC"
+    }
+
+    order_status_logs {
+        int_unsigned id PK "AUTO_INCREMENT"
+        int_unsigned order_id FK "NOT NULL"
+        varchar_30 from_status "NULL khi tạo mới"
+        varchar_30 to_status "NOT NULL"
+        int_unsigned changed_by FK "NULL nếu hệ thống"
+        text note "NULL"
+        datetime created_at "NOT NULL, UTC"
+    }
+
+    webhook_events {
+        int_unsigned id PK "AUTO_INCREMENT"
+        int_unsigned channel_id FK "NOT NULL, UK(channel,event)"
+        varchar_120 event_id "NOT NULL, UK(channel,event)"
+        varchar_40 event_type "ORDER_CREATED | ORDER_STATUS_CHANGE"
+        varchar_100 channel_order_id "NOT NULL"
+        datetime occurred_at "NOT NULL, UTC"
+        datetime processed_at "NOT NULL, UTC"
+    }
+
+    webhook_logs {
+        int_unsigned id PK "AUTO_INCREMENT"
+        int_unsigned channel_id FK "NOT NULL"
+        varchar_120 event_id "NULL"
+        varchar_40 event_type "NULL"
+        varchar_100 channel_order_id "NULL"
+        longtext request_payload "NOT NULL"
+        enum result "7 kết quả ENUM (xem erd.md)"
+        text error_message "NULL"
+        datetime created_at "NOT NULL, UTC"
+    }
+
+    inventory {
+        int_unsigned id PK "AUTO_INCREMENT"
+        int_unsigned variant_id FK "UK, NOT NULL"
+        int on_hand "DEFAULT 0, CHECK >= reserved"
+        int reserved "DEFAULT 0, CHECK >= 0"
+        int available "GENERATED (on_hand - reserved)"
+        datetime updated_at "NOT NULL, UTC"
+    }
+
+    inventory_transactions {
+        int_unsigned id PK "AUTO_INCREMENT"
+        int_unsigned variant_id FK "NOT NULL"
+        enum type "stock_in|reserve|commit|adjustment"
+        int quantity_change "NOT NULL"
+        int on_hand_after "NOT NULL"
+        int reserved_after "NOT NULL"
+        int available_after "NOT NULL"
+        varchar_255 reason "NOT NULL"
+        int_unsigned reference_id "NULL"
+        enum reference_type "order | batch | manual"
+        int_unsigned created_by FK "NULL nếu hệ thống"
+        datetime created_at "NOT NULL, UTC"
+    }
+
+    batches {
+        int_unsigned id PK "AUTO_INCREMENT"
+        varchar_40 batch_code UK "NOT NULL"
+        varchar_80 shipping_carrier "NOT NULL"
+        enum status "5 trạng thái đợt (xem erd.md)"
+        int total_orders "NOT NULL, CHECK > 0"
+        int_unsigned created_by FK "NOT NULL"
+        int_unsigned picking_started_by FK "NULL"
+        int_unsigned picked_by FK "NULL"
+        int_unsigned packed_by FK "NULL"
+        int_unsigned handed_over_by FK "NULL"
+        datetime picking_started_at "NULL"
+        datetime picked_at "NULL"
+        datetime packed_at "NULL"
+        datetime handed_over_at "NULL"
+        datetime created_at "NOT NULL, UTC"
+        datetime updated_at "NOT NULL, UTC"
+    }
+
+    batch_pick_items {
+        int_unsigned id PK "AUTO_INCREMENT"
+        int_unsigned batch_id FK "NOT NULL, UK(batch,variant)"
+        int_unsigned variant_id FK "NOT NULL, UK(batch,variant)"
+        int total_quantity "NOT NULL, CHECK > 0"
+        int picked_quantity "DEFAULT 0, CHECK <= total"
+    }
+
+    products ||--o{ product_variants : "has"
+    product_variants ||--o{ sku_channel_mappings : "mapped to"
+    channels ||--o{ sku_channel_mappings : "channel maps"
+    channels ||--o{ unmapped_skus : "unmapped"
+    channels ||--o{ orders : "source"
+    orders ||--o{ order_items : "contains"
+    orders ||--o{ order_status_logs : "logs"
+    orders }o--o| batches : "grouped in"
+    product_variants ||--|| inventory : "1:1 stock"
+    product_variants ||--o{ inventory_transactions : "ledger"
+    batches ||--o{ batch_pick_items : "pick list"
+    product_variants ||--o{ batch_pick_items : "picked"
+    users ||--o{ order_status_logs : "changed by"
+    users ||--o{ inventory_transactions : "created by"
+    users ||--o{ batches : "processed by"
+    channels ||--o{ webhook_events : "dedup events"
+    channels ||--o{ webhook_logs : "audit logs"
+    order_items }o--o| product_variants : "mapped to"
+    unmapped_skus }o--|| orders : "from order"
+    unmapped_skus }o--o| product_variants : "resolved to"

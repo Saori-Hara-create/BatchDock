@@ -229,7 +229,7 @@ Danh sách SKU chưa ánh xạ. Lọc: `?channel_id=&status=pending`
 { "variant_id": 5, "action": "map" }
 ```
 
-Hoặc ẩn mục khỏi danh sách chờ ánh xạ bằng `{ "action": "ignore" }`. Đơn vẫn `on_hold` cho đến khi đủ điều kiện. Khi `map`, cập nhật các dòng chưa gắn SKU đang tạm giữ theo cùng kênh và mã SKU, đồng thời lưu giá vốn. Dùng thao tác kiểm tra lại đơn để đánh giá tồn và giữ hàng.
+Hoặc ẩn mục khỏi danh sách chờ ánh xạ bằng `{ "action": "ignore" }`. Đơn vẫn `on_hold` cho đến khi đủ điều kiện. Khi `action = "map"`, hệ thống tạo/kích hoạt ánh xạ, chuyển toàn bộ bản ghi `pending` cùng `(channel_id, channel_sku_code)` sang `mapped`, đồng thời cập nhật các dòng chưa gắn SKU (`variant_id IS NULL`) thuộc đơn đang `on_hold` và lưu giá vốn. Khi `action = "ignore"`, hệ thống chỉ đổi riêng bản ghi `:id` được chỉ định sang `ignored` (ghi `resolved_at`), không tạo ánh xạ mới và không ảnh hưởng tới các bản ghi của đơn khác. Dùng thao tác kiểm tra lại đơn để đánh giá tồn và giữ hàng.
 
 **Quyền:** Owner, Staff
 
@@ -475,8 +475,8 @@ Tổng quan: tổng đơn, doanh thu, lợi nhuận ước tính. Lọc: `?from=
     "total_orders": 150,
     "total_revenue": 50000000,
     "total_cost": 30000000,
-    "total_channel_fee": 3250000,
-    "estimated_profit": 16750000
+    "total_channel_fee": 2935000,
+    "estimated_profit": 17065000
   }
 }
 ```
@@ -495,6 +495,16 @@ Thống kê theo kênh. Lọc: `?from=&to=`
       "channel_id": 1, "channel_name": "Shopee",
       "order_count": 60, "revenue": 20000000,
       "cost": 12000000, "channel_fee": 1300000, "estimated_profit": 6700000
+    },
+    {
+      "channel_id": 2, "channel_name": "Lazada",
+      "order_count": 50, "revenue": 16500000,
+      "cost": 9900000, "channel_fee": 825000, "estimated_profit": 5775000
+    },
+    {
+      "channel_id": 3, "channel_name": "TikTok Shop",
+      "order_count": 40, "revenue": 13500000,
+      "cost": 8100000, "channel_fee": 810000, "estimated_profit": 4590000
     }
   ]
 }

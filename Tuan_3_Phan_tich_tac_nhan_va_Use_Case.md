@@ -26,17 +26,23 @@ Bản danh mục chi tiết đầy đủ kèm bảng truy vết nằm tại [tà
 
 ![Sơ đồ Use Case tổng quát hệ thống BatchDock](app/docs/diagrams/tuan-3-use-case-tong-quat.png)
 
+*Hình 2.2: Sơ đồ Use Case tổng quát hệ thống BatchDock (`UC-01..UC-20`).*
+
 [Mã nguồn Mermaid có thể chỉnh sửa](app/docs/diagrams/tuan-3-use-case-tong-quat.mmd)
 
 ### 3.2 Sơ đồ Use Case phân hệ Xác thực, Danh mục, Ánh xạ SKU và Báo cáo
 
 ![Sơ đồ Use Case phân hệ Xác thực, Danh mục, Ánh xạ SKU và Báo cáo](app/docs/diagrams/tuan-3-use-case-quan-tri-sku-va-bao-cao.png)
 
+*Hình 2.3: Sơ đồ Use Case phân hệ Xác thực, Danh mục, Ánh xạ SKU và Báo cáo.*
+
 [Mã nguồn Mermaid có thể chỉnh sửa](app/docs/diagrams/tuan-3-use-case-quan-tri-sku-va-bao-cao.mmd)
 
 ### 3.3 Sơ đồ Use Case phân hệ Tiếp nhận đơn, Xử lý đơn, Tồn kho và Đợt xuất
 
 ![Sơ đồ Use Case phân hệ Tiếp nhận đơn, Xử lý đơn, Tồn kho và Đợt xuất](app/docs/diagrams/tuan-3-use-case-nhan-don-ton-kho-va-dot-xuat.png)
+
+*Hình 2.4: Sơ đồ Use Case phân hệ Tiếp nhận đơn, Xử lý đơn, Tồn kho một kho và Đợt xuất.*
 
 [Mã nguồn Mermaid có thể chỉnh sửa](app/docs/diagrams/tuan-3-use-case-nhan-don-ton-kho-va-dot-xuat.mmd)
 

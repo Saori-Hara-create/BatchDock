@@ -45,6 +45,8 @@ Làm rõ cách cửa hàng tiếp nhận đơn từ nhiều kênh (Shopee, Lazad
 
 ![Quy trình từ nhận đơn đa kênh đến bàn giao đợt xuất](app/docs/diagrams/tuan-1-nhan-don-da-kenh-va-gom-don-xuat-kho.png)
 
+*Hình 2.1: Lưu đồ quy trình nghiệp vụ từ tiếp nhận đơn hàng đa kênh đến bàn giao đợt xuất kho.*
+
 [Mã nguồn Mermaid có thể chỉnh sửa](app/docs/diagrams/tuan-1-nhan-don-da-kenh-va-gom-don-xuat-kho.mmd)
 
 *Lưu đồ tập trung vào luồng vận hành đơn hàng từ lúc tiếp nhận webhook đến khi bàn giao và đưa vào báo cáo; bước thiết lập danh mục sản phẩm/SKU, tồn đầu kỳ và tỷ lệ phí sàn do Chủ cửa hàng thực hiện trước đó (Bước 1).*

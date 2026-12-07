@@ -1,0 +1,1697 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BatchDock — Mockup Website Quản trị ReactJS (SCR-WEB-01A/01B, 02..07)</title>
+  <style>
+    :root {
+      --bg-canvas: #F0FAF7;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #E6F7F1;
+      --bg-sidebar: #062F28;
+      --bg-sidebar-hover: #0D443B;
+      --bg-sidebar-active: #0F766E;
+      --border-default: #CDEAE0;
+      --border-strong: #99D5C4;
+      --text-primary: #0B2520;
+      --text-secondary: #3B5B54;
+      --text-muted: #55746D;
+      --text-on-dark: #F0FDF9;
+      --primary: #0F766E;
+      --primary-hover: #115E59;
+      --primary-soft: #CCFBF1;
+      --mint-accent: #2DD4BF;
+      --success-bg: #DCFCE7;
+      --success-text: #166534;
+      --success-border: #86EFAC;
+      --warn-bg: #FEF3C7;
+      --warn-text: #92400E;
+      --warn-border: #FCD34D;
+      --info-bg: #CCFBF1;
+      --info-text: #115E59;
+      --info-border: #5EEAD4;
+      --danger-bg: #FEE2E2;
+      --danger-text: #991B1B;
+      --danger-border: #FCA5A5;
+      --shopee-bg: #FFEDD5;
+      --shopee-text: #9A3412;
+      --lazada-bg: #DBEAFE;
+      --lazada-text: #1E3A8A;
+      --tiktok-bg: #E2E8F0;
+      --tiktok-text: #0F172A;
+      --font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', 'Cascadia Code', Consolas, monospace;
+      --radius-sm: 6px;
+      --radius-md: 8px;
+      --radius-lg: 10px;
+    }
+
+    * { box-sizing: border-box; accent-color: var(--primary); }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    /* Preview Toolbar (hidden when ?capture=1) */
+    .mockup-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 16px;
+      background: #062F28;
+      color: #F0FDF9;
+      border-bottom: 1px solid #0D443B;
+      font-size: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    body.capture-mode .mockup-toolbar { display: none; }
+    .toolbar-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .toolbar-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid #1E5A50;
+      background: transparent;
+      color: #CCFBF1;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 500;
+    }
+    .toolbar-pill:hover { background: #0D443B; }
+    .toolbar-pill.active { background: #0F766E; border-color: #2DD4BF; color: #FFFFFF; }
+    .role-toggle {
+      display: inline-flex;
+      background: #04221D;
+      border: 1px solid #1E5A50;
+      border-radius: 6px;
+      padding: 2px;
+    }
+    .role-btn {
+      padding: 4px 10px;
+      border: none;
+      background: transparent;
+      color: #A7F3D0;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .role-btn.active { background: #2DD4BF; color: #042F2E; }
+
+    /* App Shell */
+    .app-shell {
+      display: grid;
+      grid-template-columns: 230px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+    .app-shell.login-shell {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 32px;
+      background: linear-gradient(180deg, #F0FAF7 0%, #D9F5EC 100%);
+    }
+
+    /* Sidebar */
+    .sidebar {
+      background: var(--bg-sidebar);
+      color: var(--text-on-dark);
+      display: flex;
+      flex-direction: column;
+      border-right: 1px solid #0D443B;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 18px 16px;
+      border-bottom: 1px solid #0D443B;
+    }
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: var(--mint-accent);
+      display: grid;
+      place-items: center;
+      color: #042F2E;
+      font-weight: 800;
+      font-size: 15px;
+      flex-shrink: 0;
+    }
+    .brand-name { font-size: 16px; font-weight: 700; letter-spacing: -0.01em; }
+    .brand-sub { font-size: 11px; color: #8AD1C2; }
+
+    .nav-section {
+      padding: 14px 12px 6px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #77BFB0;
+    }
+    .nav-list { list-style: none; margin: 0; padding: 0 8px; display: flex; flex-direction: column; gap: 2px; }
+    .nav-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 10px;
+      border: none;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: #C7EDE4;
+      font-size: 13px;
+      font-weight: 500;
+      text-align: left;
+      cursor: pointer;
+    }
+    .nav-btn:hover { background: var(--bg-sidebar-hover); color: #FFFFFF; }
+    .nav-btn.active {
+      background: var(--bg-sidebar-active);
+      color: #FFFFFF;
+      font-weight: 600;
+      box-shadow: inset 3px 0 0 var(--mint-accent);
+    }
+    .nav-btn svg { width: 17px; height: 17px; flex-shrink: 0; }
+    .nav-badge {
+      margin-left: auto;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: #B45309;
+      color: #FEF3C7;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .nav-lock {
+      margin-left: auto;
+      font-size: 10px;
+      color: #A7F3D0;
+      border: 1px solid #1E5A50;
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+    .sidebar-footer {
+      margin-top: auto;
+      padding: 12px 14px;
+      border-top: 1px solid #0D443B;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      background: #115E59;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 12px;
+      color: #CCFBF1;
+    }
+
+    /* Main area */
+    .main {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .topbar {
+      height: 58px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-default);
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .page-title-wrap { display: flex; align-items: center; gap: 10px; }
+    .screen-code {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 4px;
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+    .page-title { margin: 0; font-size: 17px; font-weight: 700; }
+    .topbar-right { display: flex; align-items: center; gap: 10px; }
+
+    .content { padding: 20px 24px 28px; display: flex; flex-direction: column; gap: 16px; }
+
+    /* Cards & Grids */
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+    .kpi-grid-5 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-md);
+      padding: 16px;
+    }
+    .kpi-label { font-size: 12px; color: var(--text-secondary); font-weight: 500; }
+    .kpi-val { font-size: 22px; font-weight: 700; margin-top: 4px; font-variant-numeric: tabular-nums; }
+    .kpi-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+    .split-2 { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(340px, 1fr); gap: 14px; align-items: start; }
+    code.ic { font-family: var(--font-mono); font-size: 0.9em; background: #E6F7F1; padding: 1px 4px; border-radius: 4px; color: #0B2520; }
+    .split-eq { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+
+    /* Toolbar / Filter Bar */
+    .filter-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .filter-left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .input, .select {
+      height: 36px;
+      padding: 0 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: #FFFFFF;
+      color: var(--text-primary);
+      font-size: 13px;
+      font-family: inherit;
+    }
+    .input:focus, .select:focus { outline: 2px solid #5EEAD4; border-color: var(--primary); }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 36px;
+      padding: 0 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      white-space: nowrap;
+    }
+    .btn-sm { height: 30px; padding: 0 10px; font-size: 12px; }
+    .btn-primary { background: var(--primary); color: #FFFFFF; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-secondary { background: #FFFFFF; color: var(--text-primary); border-color: var(--border-strong); }
+    .btn-secondary:hover { background: var(--bg-subtle); }
+    .btn-warn { background: #D97706; color: #FFFFFF; }
+    .btn-success { background: #15803D; color: #FFFFFF; }
+    .btn-danger-outline { background: #FFFFFF; color: #991B1B; border-color: #FCA5A5; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    /* Responsive Accessible Table (per modern-web-guidance responsive-table) */
+    .table-wrapper {
+      overflow: auto;
+      max-inline-size: 100%;
+      container-type: inline-size;
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-md);
+      background: #FFFFFF;
+    }
+    table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 12.5px;
+    }
+    thead {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 1;
+      background: var(--bg-subtle);
+    }
+    th {
+      text-align: left;
+      padding: 7px 7px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      border-bottom: 1px solid var(--border-default);
+      white-space: nowrap;
+    }
+    td, tbody th {
+      padding: 7px 7px;
+      border-bottom: 1px solid var(--border-default);
+      vertical-align: middle;
+      font-weight: 400;
+    }
+    tbody th { font-weight: 600; color: var(--text-primary); }
+    tbody tr:last-child td, tbody tr:last-child th { border-bottom: none; }
+    tbody tr:hover { background: #F4FBF8; }
+    tbody tr.row-selected { background: #E6FBF5; }
+    .num { text-align: right; font-variant-numeric: tabular-nums; font-family: var(--font-mono); }
+    .mono { font-family: var(--font-mono); font-size: 12px; }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+    .b-success { background: var(--success-bg); color: var(--success-text); border-color: var(--success-border); }
+    .b-warn { background: var(--warn-bg); color: var(--warn-text); border-color: var(--warn-border); }
+    .b-info { background: var(--info-bg); color: var(--info-text); border-color: var(--info-border); }
+    .b-danger { background: var(--danger-bg); color: var(--danger-text); border-color: var(--danger-border); }
+    .b-neutral { background: var(--bg-subtle); color: var(--text-secondary); border-color: var(--border-default); }
+    .b-shopee { background: var(--shopee-bg); color: var(--shopee-text); }
+    .b-lazada { background: var(--lazada-bg); color: var(--lazada-text); }
+    .b-tiktok { background: var(--tiktok-bg); color: var(--tiktok-text); }
+
+    /* Tabs */
+    .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border-default); margin-bottom: 14px; }
+    .tab-btn {
+      padding: 8px 14px;
+      border: none;
+      border-bottom: 2px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); }
+
+    /* Stepper 5 buoc */
+    .stepper { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+    .step-item {
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-sm);
+      padding: 10px;
+      background: #FFFFFF;
+    }
+    .step-item.done { border-color: var(--success-border); background: #F0FDF4; }
+    .step-item.current { border-color: var(--primary); background: #E6FBF5; box-shadow: inset 0 0 0 1px var(--primary); }
+    .step-num { font-size: 11px; font-weight: 700; color: var(--text-muted); }
+    .step-item.done .step-num { color: var(--success-text); }
+    .step-item.current .step-num { color: var(--primary); }
+    .step-label { font-size: 13px; font-weight: 700; margin-top: 2px; }
+    .step-meta { font-size: 11px; color: var(--text-secondary); margin-top: 2px; }
+
+    /* Alert box */
+    .alert {
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid;
+      font-size: 12.5px;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .alert-warn { background: var(--warn-bg); color: var(--warn-text); border-color: var(--warn-border); }
+    .alert-danger { background: var(--danger-bg); color: var(--danger-text); border-color: var(--danger-border); }
+    .alert-info { background: var(--info-bg); color: var(--info-text); border-color: var(--info-border); }
+
+    /* Section Header */
+    .sec-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; gap: 10px; }
+    .sec-title { margin: 0; font-size: 14.5px; font-weight: 700; }
+    .sec-sub { font-size: 12px; color: var(--text-muted); }
+
+    /* Native Dialog (per modern-web-guidance dialog) */
+    dialog {
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 0;
+      max-width: 480px;
+      width: calc(100% - 32px);
+      box-shadow: 0 20px 40px rgba(15, 23, 42, 0.22);
+    }
+    dialog:modal { overscroll-behavior: contain; }
+    dialog::backdrop {
+      background: rgba(15, 23, 42, 0.55);
+      overflow: hidden;
+      overscroll-behavior: contain;
+    }
+    .dlg-head { padding: 16px 20px; border-bottom: 1px solid var(--border-default); display: flex; justify-content: space-between; align-items: center; }
+    .dlg-head h1 { margin: 0; font-size: 16px; }
+    .dlg-body { padding: 16px 20px; display: flex; flex-direction: column; gap: 12px; }
+    .dlg-foot { padding: 12px 20px; border-top: 1px solid var(--border-default); display: flex; justify-content: flex-end; gap: 8px; background: var(--bg-canvas); }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field label { font-size: 12.5px; font-weight: 600; color: var(--text-primary); }
+    .field-hint { font-size: 11.5px; color: var(--text-muted); }
+
+    /* Screen visibility */
+    .screen { display: none; }
+    .screen.active { display: block; }
+    .owner-only.hidden-for-staff { display: none !important; }
+    .staff-only { display: none; }
+    body.role-staff .staff-only { display: block; }
+    body.role-staff .owner-only { display: none !important; }
+
+    /* Login Box (SCR-WEB-01A standalone public screen) */
+    .login-standalone {
+      width: 100%;
+      max-width: 460px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Sub-tabs inside SCR-WEB-04 */
+    .subtab-panel { display: none; }
+    .subtab-panel.active { display: block; }
+    .payload-pre {
+      margin: 0;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: #062F28;
+      color: #CCFBF1;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      line-height: 1.5;
+      overflow-x: auto;
+    }
+
+    /* Responsive desktop breakpoint per NFR-06 (>= 1280x720 without table clipping) */
+    @media (max-width: 1360px) {
+      .app-shell { grid-template-columns: 214px minmax(0, 1fr); }
+      .content { padding: 16px 18px 24px; }
+      .split-2, .split-eq { grid-template-columns: minmax(0, 1fr); }
+      .kpi-grid-5 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+  </style>
+</head>
+<body class="role-owner">
+  <!-- Thanh điều hướng preview mockup (tự ẩn khi ?capture=1) -->
+  <div class="mockup-toolbar">
+    <div class="toolbar-group">
+      <strong>BatchDock Web Mockup (PI 2.3):</strong>
+      <button class="toolbar-pill active" data-target="SCR-WEB-01A">SCR-WEB-01A Đăng nhập</button>
+      <button class="toolbar-pill" data-target="SCR-WEB-01B">SCR-WEB-01B Nhân viên</button>
+      <button class="toolbar-pill" data-target="SCR-WEB-02">SCR-WEB-02 SP &amp; Kênh</button>
+      <button class="toolbar-pill" data-target="SCR-WEB-03">SCR-WEB-03 Ánh xạ SKU</button>
+      <button class="toolbar-pill" data-target="SCR-WEB-04">SCR-WEB-04 Đơn &amp; Webhook</button>
+      <button class="toolbar-pill" data-target="SCR-WEB-05">SCR-WEB-05 Tồn kho</button>
+      <button class="toolbar-pill" data-target="SCR-WEB-06">SCR-WEB-06 Đợt xuất</button>
+      <button class="toolbar-pill" data-target="SCR-WEB-07">SCR-WEB-07 Báo cáo</button>
+    </div>
+    <div class="toolbar-group">
+      <span>Vai trò mô phỏng:</span>
+      <div class="role-toggle">
+        <button class="role-btn active" id="btnRoleOwner" type="button">Owner (Chủ CH)</button>
+        <button class="role-btn" id="btnRoleStaff" type="button">Staff (Nhân viên)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCR-WEB-01A: Đăng nhập JWT độc lập ngoài App Shell (UC-01 · Public) -->
+  <section class="screen active" id="SCR-WEB-01A">
+    <div class="app-shell login-shell">
+      <div class="login-standalone">
+        <div class="card" style="padding: 26px;">
+          <div style="display:flex; align-items:center; gap:10px; margin-bottom:18px;">
+            <div class="brand-mark">BD</div>
+            <div>
+              <div style="font-size:18px; font-weight:800;">BatchDock</div>
+              <div style="font-size:12px; color:var(--text-secondary);">Quản lý đơn đa kênh &amp; gom đơn xuất kho</div>
+            </div>
+            <span class="screen-code" style="margin-left:auto;">SCR-WEB-01A</span>
+          </div>
+          <h1 style="font-size:17px; margin:0 0 14px;">Đăng nhập Website quản trị (UC-01)</h1>
+          <div class="field" style="margin-bottom:12px;">
+            <label for="loginUser">Tên đăng nhập (<code class="ic">users.username</code>)</label>
+            <input id="loginUser" class="input" type="text" value="owner1" />
+          </div>
+          <div class="field" style="margin-bottom:14px;">
+            <label for="loginPass">Mật khẩu</label>
+            <input id="loginPass" class="input" type="password" value="••••••••••••" />
+            <span class="field-hint">Xác thực <code class="ic">POST /api/auth/login</code> (mật khẩu băm <code class="ic">bcrypt</code> + JWT Bearer Token).</span>
+          </div>
+          <button class="btn btn-primary" style="width:100%;" type="button" onclick="switchScreen('SCR-WEB-04')">Đăng nhập vào hệ thống</button>
+          <div class="alert alert-danger" style="margin-top:14px;">
+            <span><strong>Trạng thái lỗi mẫu (NFR-08):</strong> Sai mật khẩu trả <code class="ic">401 AUTH_INVALID_CREDENTIALS</code>; tài khoản bị khóa mềm (<code class="ic">is_active = 0</code>) trả <code class="ic">401 AUTH_ACCOUNT_DISABLED</code> bằng thông báo tiếng Việt rõ nguyên nhân.</span>
+          </div>
+        </div>
+        <div class="alert alert-info">
+          <span><strong>Tách biệt ngữ cảnh bảo mật (HDT B6 · G1):</strong> Màn hình đăng nhập đứng độc lập ngoài App Shell; toàn bộ dữ liệu đơn hàng, tồn kho và danh sách nhân viên (<code class="ic">SCR-WEB-01B</code>) chỉ tải sau khi xác thực JWT hợp lệ.</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Workspace Shell (shared for SCR-WEB-01B, 02..07) -->
+  <div class="app-shell" id="mainAppShell" style="display:none;">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">BD</div>
+        <div>
+          <div class="brand-name">BatchDock</div>
+          <div class="brand-sub">Web Quản trị · 1 Kho</div>
+        </div>
+      </div>
+
+      <div class="nav-section">Vận hành đơn &amp; Kho</div>
+      <ul class="nav-list">
+        <li><button class="nav-btn" data-nav="SCR-WEB-04" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/></svg>
+          Đơn hàng đa kênh <span class="nav-badge">2 giữ</span>
+        </button></li>
+        <li><button class="nav-btn" data-nav="SCR-WEB-03" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+          Ánh xạ SKU <span class="nav-badge">2 lạ</span>
+        </button></li>
+        <li><button class="nav-btn" data-nav="SCR-WEB-05" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.27 6.96 12 12.01l8.73-5.05M12 22.08V12"/></svg>
+          Tồn kho một kho
+        </button></li>
+        <li><button class="nav-btn" data-nav="SCR-WEB-06" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="1" y="3" width="15" height="13" rx="1"/><path d="M16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+          Gom đơn &amp; Đợt xuất
+        </button></li>
+      </ul>
+
+      <div class="nav-section">Danh mục &amp; Báo cáo</div>
+      <ul class="nav-list">
+        <li><button class="nav-btn" data-nav="SCR-WEB-02" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.59 13.41 13.42 20.58a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><circle cx="7" cy="7" r="1.5"/></svg>
+          Sản phẩm &amp; Kênh bán
+        </button></li>
+        <li><button class="nav-btn" data-nav="SCR-WEB-07" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+          Báo cáo &amp; Lợi nhuận
+        </button></li>
+        <li class="owner-only"><button class="nav-btn" data-nav="SCR-WEB-01B" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/></svg>
+          Tài khoản nhân viên <span class="nav-lock">Owner</span>
+        </button></li>
+      </ul>
+
+      <div class="sidebar-footer">
+        <div class="avatar" id="sideAvatar">CH</div>
+        <div style="min-width:0;">
+          <div style="font-size:13px; font-weight:600;" id="sideName">Trịnh Văn Chinh</div>
+          <div style="font-size:11px; color:#8AD1C2;" id="sideRole">Chủ cửa hàng (owner)</div>
+        </div>
+      </div>
+    </aside>
+
+    <div class="main">
+      <header class="topbar">
+        <div class="page-title-wrap">
+          <span class="screen-code" id="topScreenCode">SCR-WEB-04</span>
+          <h1 class="page-title" id="topPageTitle">Danh sách &amp; Chi tiết Đơn hàng đa kênh</h1>
+        </div>
+        <div class="topbar-right">
+          <span class="badge b-success">API / MySQL 8.0: Trực tuyến</span>
+          <span class="badge b-neutral">Múi giờ báo cáo: UTC+7</span>
+        </div>
+      </header>
+
+      <!-- SCR-WEB-01B: Quản trị tài khoản nhân viên bên trong App Shell (UC-02 · Chỉ Owner) -->
+      <section class="screen content" id="SCR-WEB-01B">
+        <div class="staff-only alert alert-danger">
+          <span><strong>403 FORBIDDEN_ROLE (G1):</strong> Tài khoản vai trò <strong>Staff</strong> không được truy cập mục Quản lý nhân viên và bị ẩn khỏi thanh điều hướng; nếu gọi trực tiếp <code class="ic">/api/users</code> backend trả mã lỗi <code class="ic">403</code>.</span>
+        </div>
+
+        <div class="owner-only" style="display:flex; flex-direction:column; gap:16px;">
+          <div class="kpi-grid">
+            <div class="card">
+              <div class="kpi-label">Tổng tài khoản (<code class="ic">users</code>)</div>
+              <div class="kpi-val">3</div>
+              <div class="kpi-sub">1 Owner · 2 Staff</div>
+            </div>
+            <div class="card">
+              <div class="kpi-label">Đang hoạt động (<code class="ic">is_active = 1</code>)</div>
+              <div class="kpi-val" style="color:var(--success-text);">2</div>
+              <div class="kpi-sub">Được phép đăng nhập Web &amp; Android</div>
+            </div>
+            <div class="card">
+              <div class="kpi-label">Đã khóa mềm (<code class="ic">is_active = 0</code>)</div>
+              <div class="kpi-val" style="color:var(--danger-text);">1</div>
+              <div class="kpi-sub">Chặn đăng nhập, giữ lịch sử cũ</div>
+            </div>
+            <div class="card">
+              <div class="kpi-label">Chính sách bảo mật (<code class="ic">NFR-01</code>)</div>
+              <div class="kpi-val" style="font-size:17px;">bcrypt + JWT</div>
+              <div class="kpi-sub">Không lưu mật khẩu dạng rõ</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="sec-head">
+              <div>
+                <h2 class="sec-title">Quản lý tài khoản nhân viên — Chỉ Chủ cửa hàng (UC-02 · Giả định G1)</h2>
+                <div class="sec-sub">Endpoint: <code class="ic">GET/POST/PUT/DELETE /api/users</code> · Khóa mềm <code class="ic">is_active = 0</code> giữ nguyên lịch sử đơn/kho</div>
+              </div>
+              <button class="btn btn-primary btn-sm" type="button" onclick="openDlg('dlgAddUser')">+ Thêm nhân viên</button>
+            </div>
+            <div tabindex="0" role="region" aria-label="Danh sách tài khoản nhân viên" class="table-wrapper">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Tên đăng nhập</th>
+                    <th>Họ và tên</th>
+                    <th>Email</th>
+                    <th>Vai trò</th>
+                    <th>Trạng thái</th>
+                    <th>Thao tác</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th class="mono">owner1</th>
+                    <td>Trịnh Văn Chinh</td>
+                    <td class="mono">owner1@batchdock.vn</td>
+                    <td><span class="badge b-info">owner</span></td>
+                    <td><span class="badge b-success">Đang hoạt động</span></td>
+                    <td><button class="btn btn-secondary btn-sm" type="button">Sửa</button></td>
+                  </tr>
+                  <tr>
+                    <th class="mono">staff1</th>
+                    <td>Trần Nhân Viên</td>
+                    <td class="mono">staff1@batchdock.vn</td>
+                    <td><span class="badge b-neutral">staff</span></td>
+                    <td><span class="badge b-success">Đang hoạt động</span></td>
+                    <td>
+                      <button class="btn btn-secondary btn-sm" type="button">Sửa</button>
+                      <button class="btn btn-danger-outline btn-sm" type="button">Khóa</button>
+                    </td>
+                  </tr>
+                  <tr>
+                    <th class="mono">staff_cu</th>
+                    <td>Lê Văn Nghỉ Việc</td>
+                    <td class="mono">staff_cu@batchdock.vn</td>
+                    <td><span class="badge b-neutral">staff</span></td>
+                    <td><span class="badge b-danger">Đã khóa (0)</span></td>
+                    <td><span class="sec-sub">Giữ nguyên lịch sử đơn &amp; tồn kho</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCR-WEB-02: Sản phẩm, Biến thể & Kênh bán / Phí sàn -->
+      <section class="screen content" id="SCR-WEB-02">
+        <div class="split-2">
+          <div class="card">
+            <div class="sec-head">
+              <div>
+                <h2 class="sec-title">Danh mục Sản phẩm &amp; Biến thể SKU nội bộ (UC-03, UC-04)</h2>
+                <div class="sec-sub">Tạo biến thể mới tự động sinh dòng <code class="ic">inventory (0 / 0 / 0)</code> · <code class="ic">Staff</code> chỉ xem</div>
+              </div>
+              <button class="btn btn-primary btn-sm owner-only" type="button">+ Thêm sản phẩm / biến thể</button>
+            </div>
+            <div class="filter-bar" style="margin-bottom:12px;">
+              <div class="filter-left">
+                <input class="input" style="width:240px;" type="search" placeholder="Tìm theo tên sản phẩm hoặc mã SKU..." value="AT-001" />
+                <select class="select" aria-label="Lọc danh mục">
+                  <option>Tất cả danh mục</option>
+                  <option selected>Áo</option>
+                  <option>Quần</option>
+                </select>
+              </div>
+            </div>
+            <div tabindex="0" role="region" aria-label="Bảng biến thể sản phẩm" class="table-wrapper">
+              <table>
+                <thead>
+                  <tr>
+                    <th>SKU nội bộ</th>
+                    <th>Sản phẩm / Biến thể</th>
+                    <th>Danh mục</th>
+                    <th class="num">Giá bán (đ)</th>
+                    <th class="num owner-only">Giá vốn (đ)</th>
+                    <th class="num">Khả dụng</th>
+                    <th>Trạng thái</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th class="mono">AT-001-RED-M</th>
+                    <td><strong>Áo thun basic</strong> · Đỏ - M</td>
+                    <td>Áo</td>
+                    <td class="num">150.000</td>
+                    <td class="num owner-only">80.000</td>
+                    <td class="num"><strong>5</strong></td>
+                    <td><span class="badge b-success">Hoạt động</span></td>
+                  </tr>
+                  <tr>
+                    <th class="mono">QJ-002-BLUE-L</th>
+                    <td><strong>Quần jean slim</strong> · Xanh - L</td>
+                    <td>Quần</td>
+                    <td class="num">350.000</td>
+                    <td class="num owner-only">210.000</td>
+                    <td class="num"><strong>18</strong></td>
+                    <td><span class="badge b-success">Hoạt động</span></td>
+                  </tr>
+                  <tr>
+                    <th class="mono">AT-003-WHITE-S</th>
+                    <td><strong>Áo polo trắng</strong> · Trắng - S</td>
+                    <td>Áo</td>
+                    <td class="num">200.000</td>
+                    <td class="num owner-only">120.000</td>
+                    <td class="num"><strong>12</strong></td>
+                    <td><span class="badge b-success">Hoạt động</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="sec-head">
+              <div>
+                <h2 class="sec-title">Kênh bán mô phỏng &amp; Tỷ lệ phí sàn (UC-05)</h2>
+                <div class="sec-sub">Đổi <code class="ic">fee_rate</code> không sửa số liệu đơn đã bàn giao</div>
+              </div>
+            </div>
+            <div tabindex="0" role="region" aria-label="Bảng kênh bán và phí sàn" class="table-wrapper">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Kênh</th>
+                    <th>Mã kênh</th>
+                    <th class="num">Phí sàn (%)</th>
+                    <th class="owner-only">Thao tác</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th><span class="badge b-shopee">Shopee</span></th>
+                    <td class="mono">shopee</td>
+                    <td class="num"><strong>6,50%</strong></td>
+                    <td class="owner-only"><button class="btn btn-secondary btn-sm" type="button">Sửa phí</button></td>
+                  </tr>
+                  <tr>
+                    <th><span class="badge b-lazada">Lazada</span></th>
+                    <td class="mono">lazada</td>
+                    <td class="num"><strong>5,00%</strong></td>
+                    <td class="owner-only"><button class="btn btn-secondary btn-sm" type="button">Sửa phí</button></td>
+                  </tr>
+                  <tr>
+                    <th><span class="badge b-tiktok">TikTok Shop</span></th>
+                    <td class="mono">tiktok</td>
+                    <td class="num"><strong>6,00%</strong></td>
+                    <td class="owner-only"><button class="btn btn-secondary btn-sm" type="button">Sửa phí</button></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="alert alert-info" style="margin-top:12px;">
+              <span>Ràng buộc kiểm tra: <code class="ic">0,00% ≤ fee_rate ≤ 100,00%</code> (<code class="ic">DECIMAL(5,2)</code>). <code class="ic">fee_rate</code> được chụp vào <code class="ic">orders.fee_rate_snapshot</code> đúng lúc xác nhận bàn giao đợt xuất.</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCR-WEB-03: Ánh xạ SKU đa kênh & Xử lý SKU chưa ánh xạ (G2) -->
+      <section class="screen content" id="SCR-WEB-03">
+        <div class="split-2">
+          <div class="card">
+            <div class="sec-head">
+              <div>
+                <h2 class="sec-title">Bảng ánh xạ SKU đa kênh — Quan hệ 1:N (UC-06, UC-07 · G2)</h2>
+                <div class="sec-sub">Một SKU nội bộ (<code class="ic">AT-001-RED-M</code>) gắn nhiều mã sàn · Cả <code class="ic">Owner</code> &amp; <code class="ic">Staff</code> thao tác trên Web</div>
+              </div>
+              <button class="btn btn-primary btn-sm" type="button" onclick="openDlg('dlgMapSku')">+ Tạo ánh xạ SKU</button>
+            </div>
+            <div class="filter-bar" style="margin-bottom:12px;">
+              <div class="filter-left">
+                <select class="select" aria-label="Lọc theo kênh"><option>Tất cả 3 kênh</option><option>Shopee</option><option>Lazada</option><option>TikTok Shop</option></select>
+                <input class="input" style="width:240px;" type="search" placeholder="Tìm mã SKU kênh hoặc SKU nội bộ..." />
+              </div>
+            </div>
+            <div tabindex="0" role="region" aria-label="Bảng ánh xạ SKU" class="table-wrapper">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Kênh</th>
+                    <th>Mã SKU kênh</th>
+                    <th>SKU nội bộ</th>
+                    <th>Biến thể</th>
+                    <th>Trạng thái</th>
+                    <th>Thao tác</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><span class="badge b-shopee">Shopee</span></td>
+                    <th class="mono">SP-AT-001-RED-M</th>
+                    <td class="mono"><strong>AT-001-RED-M</strong></td>
+                    <td>Áo thun basic · Đỏ - M</td>
+                    <td><span class="badge b-success">Đang bật</span></td>
+                    <td><button class="btn btn-secondary btn-sm" type="button">Tắt</button></td>
+                  </tr>
+                  <tr>
+                    <td><span class="badge b-lazada">Lazada</span></td>
+                    <th class="mono">LZ-AT-001-RED-M</th>
+                    <td class="mono"><strong>AT-001-RED-M</strong></td>
+                    <td>Áo thun basic · Đỏ - M</td>
+                    <td><span class="badge b-success">Đang bật</span></td>
+                    <td><button class="btn btn-secondary btn-sm" type="button">Tắt</button></td>
+                  </tr>
+                  <tr>
+                    <td><span class="badge b-tiktok">TikTok Shop</span></td>
+                    <th class="mono">TT-QJ-002-BLUE-L</th>
+                    <td class="mono"><strong>QJ-002-BLUE-L</strong></td>
+                    <td>Quần jean slim · Xanh - L</td>
+                    <td><span class="badge b-success">Đang bật</span></td>
+                    <td><button class="btn btn-secondary btn-sm" type="button">Tắt</button></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="sec-head">
+              <div>
+                <h2 class="sec-title">Hàng đợi SKU chưa ánh xạ (<code class="ic">unmapped_skus</code>, UC-08)</h2>
+                <div class="sec-sub">Đơn có mã lạ tự động tạm giữ <code class="ic">on_hold (unmapped_sku)</code></div>
+              </div>
+              <span class="badge b-warn">2 mã đang chờ</span>
+            </div>
+            <div tabindex="0" role="region" aria-label="Danh sách SKU chưa ánh xạ" class="table-wrapper">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Kênh &amp; Mã lạ</th>
+                    <th>Đơn phát sinh</th>
+                    <th>Xử lý (<code class="ic">resolve</code>)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>
+                      <span class="badge b-tiktok">TikTok Shop</span>
+                      <div class="mono" style="margin-top:4px; font-weight:700;">TT-AT-003-WHITE-S</div>
+                    </td>
+                    <td class="mono">TT-577820261122</td>
+                    <td>
+                      <div style="display:flex; gap:6px;">
+                        <button class="btn btn-primary btn-sm" type="button" onclick="openDlg('dlgMapSku')">Ánh xạ</button>
+                        <button class="btn btn-secondary btn-sm" type="button">Bỏ qua</button>
+                      </div>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <span class="badge b-shopee">Shopee</span>
+                      <div class="mono" style="margin-top:4px; font-weight:700;">SP-PROMO-NEW-99</div>
+                    </td>
+                    <td class="mono">SH20261122008</td>
+                    <td>
+                      <div style="display:flex; gap:6px;">
+                        <button class="btn btn-primary btn-sm" type="button" onclick="openDlg('dlgMapSku')">Ánh xạ</button>
+                        <button class="btn btn-secondary btn-sm" type="button">Bỏ qua</button>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="alert alert-warn" style="margin-top:12px;">
+              <span>Khi chọn <strong>Ánh xạ (<code class="ic">map</code>)</strong>, hệ thống chỉ điền <code class="ic">variant_id</code> và chụp <code class="ic">cost_price</code> cho các dòng có <strong><code class="ic">variant_id IS NULL</code></strong> thuộc đơn <code class="ic">on_hold</code> (không ghi đè giá vốn cũ). Sau đó nhấn <em>Kiểm tra lại đơn</em> ở <code class="ic">SCR-WEB-04</code>.</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCR-WEB-04: Danh sách & Chi tiết Đơn hàng đa kênh -->
+      <section class="screen content" id="SCR-WEB-04">
+        <div class="kpi-grid">
+          <div class="card">
+            <div class="kpi-label">Tổng đơn hôm nay (3 kênh)</div>
+            <div class="kpi-val">24</div>
+            <div class="kpi-sub">Shopee 11 · Lazada 7 · TikTok 6</div>
+          </div>
+          <div class="card">
+            <div class="kpi-label">Sẵn sàng xuất (<code class="ic">ready_to_ship</code>)</div>
+            <div class="kpi-val" style="color:var(--success-text);">14</div>
+            <div class="kpi-sub">Đã giữ tồn toàn đơn</div>
+          </div>
+          <div class="card">
+            <div class="kpi-label">Đang tạm giữ (<code class="ic">on_hold</code>)</div>
+            <div class="kpi-val" style="color:var(--warn-text);">2</div>
+            <div class="kpi-sub">1 thiếu ánh xạ · 1 thiếu tồn</div>
+          </div>
+          <div class="card">
+            <div class="kpi-label">Đã bàn giao (<code class="ic">handed_over</code>)</div>
+            <div class="kpi-val" style="color:var(--primary);">8</div>
+            <div class="kpi-sub">Đã trừ tồn &amp; ghi nhận báo cáo</div>
+          </div>
+        </div>
+
+        <div class="tabs" style="margin-bottom:0;">
+          <button class="tab-btn active" id="tabBtnOrders" type="button" onclick="switchOrderTab('orders')">Đơn hàng tập trung (UC-12, UC-13)</button>
+          <button class="tab-btn owner-only" id="tabBtnWebhook" type="button" onclick="switchOrderTab('webhook')">Nhật ký Webhook (UC-11 · Owner)</button>
+        </div>
+
+        <div class="subtab-panel active" id="tabPanelOrders">
+          <div class="split-2">
+            <div class="card">
+              <div class="filter-bar" style="margin-bottom:12px;">
+                <div class="filter-left">
+                  <input class="input" style="width:210px;" type="search" placeholder="Mã đơn kênh / Tên người mua..." />
+                  <select class="select" aria-label="Kênh bán"><option>Tất cả kênh</option><option>Shopee</option><option>Lazada</option><option>TikTok Shop</option></select>
+                  <select class="select" aria-label="Trạng thái kho"><option>Tất cả trạng thái</option><option>on_hold (Tạm giữ)</option><option>ready_to_ship</option><option>handed_over</option></select>
+                  <select class="select" aria-label="Hãng vận chuyển"><option>Hãng VC</option><option>GHN</option><option>GHTK</option><option>J&amp;T Express</option></select>
+                </div>
+              </div>
+              <div tabindex="0" role="region" aria-label="Danh sách đơn hàng đa kênh" class="table-wrapper">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Mã đơn kênh</th>
+                      <th>Kênh</th>
+                      <th>Hãng VC</th>
+                      <th>Trạng thái kho</th>
+                      <th>Trạng thái sàn</th>
+                      <th class="num">Tổng tiền (đ)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr class="row-selected">
+                      <th class="mono">TT-577820261122</th>
+                      <td><span class="badge b-tiktok">TikTok</span></td>
+                      <td>J&amp;T Express</td>
+                      <td><span class="badge b-warn">Tạm giữ · unmapped_sku</span></td>
+                      <td class="mono">AWAITING_SHIPMENT</td>
+                      <td class="num">760.000</td>
+                    </tr>
+                    <tr>
+                      <th class="mono">KS-S01</th>
+                      <td><span class="badge b-shopee">Shopee</span></td>
+                      <td>GHN</td>
+                      <td><span class="badge b-success">Sẵn sàng xuất</span></td>
+                      <td class="mono">READY_TO_SHIP</td>
+                      <td class="num">300.000</td>
+                    </tr>
+                    <tr>
+                      <th class="mono">KS-L01</th>
+                      <td><span class="badge b-lazada">Lazada</span></td>
+                      <td>GHN</td>
+                      <td><span class="badge b-success">Sẵn sàng xuất</span></td>
+                      <td class="mono">pending</td>
+                      <td class="num">435.000</td>
+                    </tr>
+                    <tr>
+                      <th class="mono">SH20261122009</th>
+                      <td><span class="badge b-shopee">Shopee</span></td>
+                      <td>GHTK</td>
+                      <td><span class="badge b-danger">Tạm giữ · insufficient_stock</span></td>
+                      <td class="mono">READY_TO_SHIP</td>
+                      <td class="num">1.050.000</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="sec-head">
+                <div>
+                  <h2 class="sec-title">Chi tiết đơn: <span class="mono">TT-577820261122</span></h2>
+                  <div class="sec-sub">Lê Văn C · 0923456789 · J&amp;T Express</div>
+                </div>
+                <span class="badge b-warn">on_hold</span>
+              </div>
+              <div class="alert alert-warn" style="margin-bottom:12px;">
+                <span><strong>Lý do tạm giữ:</strong> <code class="ic">unmapped_sku</code> — Lượng tồn đã giữ của cả đơn = <strong>0</strong> (quy tắc giữ tồn toàn đơn).</span>
+              </div>
+              <div style="font-size:12.5px; margin-bottom:10px;">
+                <strong>Địa chỉ:</strong> 789 Hai Bà Trưng, Q.Bình Thạnh, TP.HCM<br/>
+                <strong>Trạng thái sàn:</strong> <span class="mono">AWAITING_SHIPMENT</span> (cô lập với kho)
+              </div>
+              <div tabindex="0" role="region" aria-label="Dòng hàng của đơn" class="table-wrapper" style="margin-bottom:12px;">
+                <table>
+                  <thead>
+                    <tr><th>SKU kênh → Nội bộ</th><th class="num">SL</th><th class="num">Đơn giá</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><div class="mono">TT-QJ-002-BLUE-L</div><span class="badge b-success">QJ-002-BLUE-L</span></td>
+                      <td class="num">1</td>
+                      <td class="num">360.000</td>
+                    </tr>
+                    <tr>
+                      <td><div class="mono">TT-AT-003-WHITE-S</div><span class="badge b-danger">Chưa ánh xạ (NULL)</span></td>
+                      <td class="num">2</td>
+                      <td class="num">200.000</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <div style="display:flex; gap:8px; margin-bottom:12px;">
+                <button class="btn btn-primary" style="flex:1;" type="button">Kiểm tra lại đơn (UC-13)</button>
+                <button class="btn btn-secondary" type="button" onclick="switchScreen('SCR-WEB-03')">Ánh xạ SKU</button>
+              </div>
+              <div style="font-size:12px; color:var(--text-secondary); border-top:1px solid var(--border-default); padding-top:10px;">
+                <strong>Lịch sử trạng thái (<code class="ic">order_status_logs</code>):</strong><br/>
+                • 10:00 (Hệ thống): <code class="ic">null → pending</code> (Nhận từ TikTok Simulator)<br/>
+                • 10:00 (Hệ thống): <code class="ic">pending → on_hold</code> (Thiếu ánh xạ <code class="ic">TT-AT-003-WHITE-S</code>)
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 2: Nhật ký Webhook (UC-11 · Chỉ Owner) -->
+        <div class="subtab-panel owner-only" id="tabPanelWebhook">
+          <div class="split-2">
+            <div class="card">
+              <div class="sec-head">
+                <div>
+                  <h2 class="sec-title">Nhật ký Webhook đã xác thực (<code class="ic">webhook_logs</code> · UC-11)</h2>
+                  <div class="sec-sub">Endpoint <code class="ic">GET /api/webhook-logs</code> · Ghi nhận đủ 7 kết quả ENUM để kiểm chứng chống trùng &amp; lỗi payload</div>
+                </div>
+              </div>
+              <div class="filter-bar" style="margin-bottom:12px;">
+                <div class="filter-left">
+                  <select class="select" aria-label="Lọc kênh webhook"><option>Tất cả 3 kênh</option><option>Shopee</option><option>Lazada</option><option>TikTok Shop</option></select>
+                  <select class="select" aria-label="Lọc kết quả"><option>Tất cả 7 kết quả</option><option>created</option><option>updated</option><option>duplicate_event</option><option>duplicate_order</option><option>ignored_stale</option><option>order_not_found</option><option>error</option></select>
+                </div>
+              </div>
+              <div tabindex="0" role="region" aria-label="Bảng nhật ký webhook" class="table-wrapper">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Thời gian</th>
+                      <th>Kênh</th>
+                      <th>event_id</th>
+                      <th>Mã đơn</th>
+                      <th>Kết quả (<code class="ic">result</code>)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr class="row-selected">
+                      <td class="mono">10:04:12</td>
+                      <td><span class="badge b-shopee">Shopee</span></td>
+                      <th class="mono">evt_sp_002</th>
+                      <td class="mono">KS-S01</td>
+                      <td><span class="badge b-info">duplicate_event</span></td>
+                    </tr>
+                    <tr>
+                      <td class="mono">10:03:50</td>
+                      <td><span class="badge b-shopee">Shopee</span></td>
+                      <th class="mono">evt_sp_002</th>
+                      <td class="mono">KS-S01</td>
+                      <td><span class="badge b-warn">duplicate_order</span></td>
+                    </tr>
+                    <tr>
+                      <td class="mono">10:02:15</td>
+                      <td><span class="badge b-lazada">Lazada</span></td>
+                      <th class="mono">evt_lz_009</th>
+                      <td class="mono">LZ-999999</td>
+                      <td><span class="badge b-danger">order_not_found</span></td>
+                    </tr>
+                    <tr>
+                      <td class="mono">10:01:30</td>
+                      <td><span class="badge b-tiktok">TikTok</span></td>
+                      <th class="mono">evt_tt_005</th>
+                      <td class="mono">TT-577820261122</td>
+                      <td><span class="badge b-neutral">ignored_stale</span></td>
+                    </tr>
+                    <tr>
+                      <td class="mono">10:00:08</td>
+                      <td><span class="badge b-shopee">Shopee</span></td>
+                      <th class="mono">evt_sp_001</th>
+                      <td class="mono">KS-S01</td>
+                      <td><span class="badge b-success">created</span></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="sec-head">
+                <div>
+                  <h2 class="sec-title">Chi tiết lượt gọi: <span class="mono">evt_sp_002</span></h2>
+                  <div class="sec-sub">Chống trùng sự kiện qua <code class="ic">webhook_events</code> (UNIQUE channel_id, event_id)</div>
+                </div>
+                <span class="badge b-info">200 OK</span>
+              </div>
+              <div class="alert alert-info" style="margin-bottom:12px;">
+                <span><strong>Luồng kiểm chứng 3 bước:</strong> Tạo đơn <code class="ic">KS-S01</code> (<code class="ic">created</code>) → gửi <code class="ic">evt_sp_002</code> trùng mã đơn (<code class="ic">duplicate_order</code>, ghi nhận vào <code class="ic">webhook_events</code>) → gửi lại chính <code class="ic">evt_sp_002</code> trả <code class="ic">duplicate_event</code> và giữ tồn đúng 1 lần.</span>
+              </div>
+              <div style="font-size:12px; font-weight:600; margin-bottom:6px;">Nội dung <code class="ic">request_payload</code> đã lưu:</div>
+              <pre class="payload-pre">{
+  "event_id": "evt_sp_002",
+  "event_type": "ORDER_CREATED",
+  "occurred_at": "2026-11-22T03:03:50Z",
+  "order_sn": "KS-S01",
+  "shipping_carrier": "GHN",
+  "items": [{ "item_sku": "SP-AT-001-RED-M", "qty": 2 }]
+}</pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCR-WEB-05: Tồn kho một kho & Sổ cái biến động -->
+      <section class="screen content" id="SCR-WEB-05">
+        <div class="split-2">
+          <div class="card">
+            <div class="sec-head">
+              <div>
+                <h2 class="sec-title">Số dư tồn kho một kho (<code class="ic">inventory</code>, UC-14, UC-15, UC-16)</h2>
+                <div class="sec-sub">Cột <code class="ic">available</code> sinh tự động bằng <code class="ic">on_hand - reserved</code> · Minh họa đúng ví dụ Tuần 1–2 (<code class="ic">10 / 5 / 5</code>)</div>
+              </div>
+              <div style="display:flex; gap:8px;">
+                <button class="btn btn-primary btn-sm" type="button" onclick="openDlg('dlgStockIn')">+ Nhập kho</button>
+                <button class="btn btn-warn btn-sm owner-only" type="button" onclick="openDlg('dlgAdjust')">Kiểm kê (Owner)</button>
+              </div>
+            </div>
+            <div tabindex="0" role="region" aria-label="Bảng số dư tồn kho" class="table-wrapper">
+              <table>
+                <thead>
+                  <tr>
+                    <th>SKU nội bộ</th>
+                    <th>Tên biến thể</th>
+                    <th class="num">Thực tế</th>
+                    <th class="num">Đã giữ</th>
+                    <th class="num">Khả dụng</th>
+                    <th>Cảnh báo</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr class="row-selected">
+                    <th class="mono">AT-001-RED-M</th>
+                    <td>Áo thun basic · Đỏ - M</td>
+                    <td class="num"><strong>10</strong></td>
+                    <td class="num" style="color:var(--warn-text);"><strong>5</strong></td>
+                    <td class="num" style="color:var(--success-text);"><strong>5</strong></td>
+                    <td><span class="badge b-warn">Sắp hết (≤ 5)</span></td>
+                  </tr>
+                  <tr>
+                    <th class="mono">QJ-002-BLUE-L</th>
+                    <td>Quần jean slim · Xanh - L</td>
+                    <td class="num">20</td>
+                    <td class="num">2</td>
+                    <td class="num">18</td>
+                    <td><span class="badge b-success">Ổn định</span></td>
+                  </tr>
+                  <tr>
+                    <th class="mono">AT-003-WHITE-S</th>
+                    <td>Áo polo trắng · Trắng - S</td>
+                    <td class="num">12</td>
+                    <td class="num">0</td>
+                    <td class="num">12</td>
+                    <td><span class="badge b-success">Ổn định</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="sec-head">
+              <div>
+                <h2 class="sec-title">Sổ cái biến động: <span class="mono">AT-001-RED-M</span></h2>
+                <div class="sec-sub">Bảng <code class="ic">inventory_transactions</code> · Quy ước dấu C3</div>
+              </div>
+            </div>
+            <div tabindex="0" role="region" aria-label="Lịch sử biến động tồn kho" class="table-wrapper">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Loại</th>
+                    <th class="num">Biến động</th>
+                    <th class="num">Sau GD (OH/R/A)</th>
+                    <th>Chứng từ</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><span class="badge b-info">reserve</span></td>
+                    <td class="num">+3</td>
+                    <td class="num">10 / 5 / 5</td>
+                    <td>Đơn <code class="ic">KS-L01</code></td>
+                  </tr>
+                  <tr>
+                    <td><span class="badge b-info">reserve</span></td>
+                    <td class="num">+2</td>
+                    <td class="num">10 / 2 / 8</td>
+                    <td>Đơn <code class="ic">KS-S01</code></td>
+                  </tr>
+                  <tr>
+                    <td><span class="badge b-success">stock_in</span></td>
+                    <td class="num">+10</td>
+                    <td class="num">10 / 0 / 10</td>
+                    <td>Nhập NCC (staff1)</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="alert alert-danger" style="margin-top:12px;">
+              <span><strong>Chặn kiểm kê âm (UC-16):</strong> Với <code class="ic">AT-001-RED-M</code> đang giữ <code class="ic">reserved = 5</code>, nếu Chủ CH nhập <code class="ic">new_on_hand = 3</code>, API từ chối <code class="ic">409 INVENTORY_BELOW_RESERVED</code>.</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCR-WEB-06: Gom đơn theo hãng vận chuyển, Đợt xuất & Phiếu nhặt -->
+      <section class="screen content" id="SCR-WEB-06">
+        <div class="card">
+          <div class="sec-head">
+            <div>
+              <h2 class="sec-title">Tiến độ đợt xuất <span class="mono">BATCH-20261122-001</span> · Hãng vận chuyển: <strong>GHN</strong> (UC-18)</h2>
+              <div class="sec-sub">Tuần tự 5 bước một chiều — Chặn nhảy bước &amp; chỉ trừ tồn thực tế 1 lần khi chuyển <code class="ic">packed → handed_over</code></div>
+            </div>
+            <div style="display:flex; gap:8px;">
+              <button class="btn btn-primary btn-sm" type="button">Chuyển sang Đang đóng gói (packing)</button>
+              <button class="btn btn-secondary btn-sm" type="button" disabled title="Chỉ cho phép bàn giao từ trạng thái packed">Xác nhận bàn giao (409)</button>
+            </div>
+          </div>
+          <div class="stepper">
+            <div class="step-item done">
+              <div class="step-num">BƯỚC 1 · XONG</div>
+              <div class="step-label">Đã tạo (<code class="ic">created</code>)</div>
+              <div class="step-meta">staff1 · 10:15</div>
+            </div>
+            <div class="step-item current">
+              <div class="step-num">BƯỚC 2 · ĐANG LÀM</div>
+              <div class="step-label">Đang nhặt (<code class="ic">picking</code>)</div>
+              <div class="step-meta">staff1 · 10:18 (Android)</div>
+            </div>
+            <div class="step-item">
+              <div class="step-num">BƯỚC 3</div>
+              <div class="step-label">Đang đóng gói (<code class="ic">packing</code>)</div>
+              <div class="step-meta">Yêu cầu nhặt đủ 100%</div>
+            </div>
+            <div class="step-item">
+              <div class="step-num">BƯỚC 4</div>
+              <div class="step-label">Đã đóng gói (<code class="ic">packed</code>)</div>
+              <div class="step-meta">Chia kiện xong từng đơn</div>
+            </div>
+            <div class="step-item">
+              <div class="step-num">BƯỚC 5</div>
+              <div class="step-label">Đã bàn giao (<code class="ic">handed_over</code>)</div>
+              <div class="step-meta">Trừ tồn 1 lần + chốt phí</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="split-eq">
+          <div class="card">
+            <div class="sec-head">
+              <div>
+                <h2 class="sec-title">Gom đơn mới cùng hãng vận chuyển (UC-17 · Chỉ trên Web)</h2>
+                <div class="sec-sub">Chỉ hiển thị đơn <code class="ic">ready_to_ship</code> và <code class="ic">batch_id IS NULL</code></div>
+              </div>
+              <button class="btn btn-primary btn-sm" type="button">Tạo đợt GHN (2 đơn)</button>
+            </div>
+            <div tabindex="0" role="region" aria-label="Chọn đơn gom đợt" class="table-wrapper">
+              <table>
+                <thead>
+                  <tr><th>Chọn</th><th>Mã đơn</th><th>Kênh</th><th>Hãng VC</th><th>SKU × SL</th></tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><input type="checkbox" checked aria-label="Chọn KS-S01" /></td>
+                    <th class="mono">KS-S01</th>
+                    <td><span class="badge b-shopee">Shopee</span></td>
+                    <td><strong>GHN</strong></td>
+                    <td class="mono">AT-001-RED-M × 2</td>
+                  </tr>
+                  <tr>
+                    <td><input type="checkbox" checked aria-label="Chọn KS-L01" /></td>
+                    <th class="mono">KS-L01</th>
+                    <td><span class="badge b-lazada">Lazada</span></td>
+                    <td><strong>GHN</strong></td>
+                    <td class="mono">AT-001-RED-M × 3</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="sec-head">
+              <div>
+                <h2 class="sec-title">Phiếu nhặt tổng hợp (<code class="ic">batch_pick_items</code>)</h2>
+                <div class="sec-sub">Gộp từ đơn Shopee (2) + Lazada (3) cùng hãng GHN</div>
+              </div>
+              <span class="badge b-success">Đã nhặt đủ 5 / 5</span>
+            </div>
+            <div tabindex="0" role="region" aria-label="Phiếu nhặt tổng hợp" class="table-wrapper">
+              <table>
+                <thead>
+                  <tr><th>SKU nội bộ</th><th>Biến thể</th><th class="num">Cần nhặt</th><th class="num">Đã nhặt</th><th>Tiến độ</th></tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th class="mono">AT-001-RED-M</th>
+                    <td>Áo thun basic · Đỏ - M</td>
+                    <td class="num"><strong>5</strong></td>
+                    <td class="num"><strong>5</strong></td>
+                    <td><span class="badge b-success">Đủ 100%</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="alert alert-info" style="margin-top:12px;">
+              <span>Khi xác nhận bàn giao đợt <code class="ic">BATCH-20261122-001</code>, tồn kho <code class="ic">AT-001-RED-M</code> giảm đồng thời <code class="ic">on_hand</code> và <code class="ic">reserved</code> đi 5 (<code class="ic">10/5/5 → 5/0/5</code>). Gọi lặp bàn giao trả <code class="ic">200</code> không trừ lần hai.</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCR-WEB-07: Báo cáo Doanh thu & Lợi nhuận ước tính (G3) -->
+      <section class="screen content" id="SCR-WEB-07">
+        <div class="filter-bar card" style="padding:12px 16px;">
+          <div class="filter-left">
+            <strong style="font-size:13px;">Lọc ngày bàn giao (UTC+7):</strong>
+            <input class="input" type="date" value="2026-11-01" aria-label="Từ ngày" />
+            <span>đến</span>
+            <input class="input" type="date" value="2026-11-30" aria-label="Đến ngày" />
+            <select class="select owner-only" aria-label="Góc nhìn báo cáo">
+              <option selected>Tổng quan &amp; Theo kênh</option>
+              <option>Theo sản phẩm (đếm đơn phân biệt)</option>
+            </select>
+            <button class="btn btn-primary btn-sm" type="button">Xem báo cáo</button>
+          </div>
+          <span class="sec-sub">Chỉ tính đơn <code class="ic">status = handed_over</code></span>
+        </div>
+
+        <!-- Giao diện Staff (UC-19): chỉ xem số đơn đã bàn giao -->
+        <div class="staff-only card">
+          <div class="sec-head">
+            <div>
+              <h2 class="sec-title">Thống kê số đơn đã bàn giao theo kênh (UC-19 · Vai trò Staff)</h2>
+              <div class="sec-sub">Endpoint <code class="ic">GET /api/reports/order-count</code> · Ẩn hoàn toàn doanh thu, giá vốn, phí sàn và lợi nhuận theo giả định <code class="ic">G3</code></div>
+            </div>
+            <span class="badge b-info">Tổng: 150 đơn</span>
+          </div>
+          <div tabindex="0" role="region" aria-label="Thống kê số đơn cho nhân viên" class="table-wrapper">
+            <table>
+              <thead><tr><th>Kênh bán</th><th class="num">Số đơn đã bàn giao</th></tr></thead>
+              <tbody>
+                <tr><th><span class="badge b-shopee">Shopee</span></th><td class="num"><strong>60</strong></td></tr>
+                <tr><th><span class="badge b-lazada">Lazada</span></th><td class="num"><strong>50</strong></td></tr>
+                <tr><th><span class="badge b-tiktok">TikTok Shop</span></th><td class="num"><strong>40</strong></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Giao diện Owner (UC-20): đầy đủ 5 chỉ số tài chính -->
+        <div class="owner-only" style="display:flex; flex-direction:column; gap:16px;">
+          <div class="kpi-grid-5">
+            <div class="card">
+              <div class="kpi-label">Số đơn đã bàn giao</div>
+              <div class="kpi-val">150</div>
+              <div class="kpi-sub">3 kênh · <code class="ic">handed_over</code></div>
+            </div>
+            <div class="card">
+              <div class="kpi-label">Tổng doanh thu (R)</div>
+              <div class="kpi-val">50.000.000 đ</div>
+              <div class="kpi-sub"><code class="ic">SUM(unit_price × qty)</code></div>
+            </div>
+            <div class="card">
+              <div class="kpi-label">Tổng giá vốn (C)</div>
+              <div class="kpi-val">30.000.000 đ</div>
+              <div class="kpi-sub">Snapshot lúc ánh xạ</div>
+            </div>
+            <div class="card">
+              <div class="kpi-label">Phí sàn ước tính (F)</div>
+              <div class="kpi-val" style="color:#B45309;">2.935.000 đ</div>
+              <div class="kpi-sub">Làm tròn từng dòng <code class="ic">HALF_UP</code></div>
+            </div>
+            <div class="card" style="border-color:var(--success-border); background:#F0FDF4;">
+              <div class="kpi-label" style="color:var(--success-text);">Lợi nhuận ước tính (P)</div>
+              <div class="kpi-val" style="color:var(--success-text);">17.065.000 đ</div>
+              <div class="kpi-sub">Biên lợi nhuận: 34,1%</div>
+            </div>
+          </div>
+
+          <div class="split-2">
+            <div class="card">
+              <div class="sec-head">
+                <div>
+                  <h2 class="sec-title">Báo cáo doanh thu &amp; lợi nhuận theo kênh (UC-20)</h2>
+                  <div class="sec-sub">Khớp công thức đối chiếu 6,5% (Shopee: 20tr − 12tr − 1,3tr = 6,7tr)</div>
+                </div>
+              </div>
+              <div tabindex="0" role="region" aria-label="Bảng báo cáo lợi nhuận theo kênh" class="table-wrapper">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Kênh bán</th>
+                      <th class="num">Số đơn</th>
+                      <th class="num">Doanh thu (đ)</th>
+                      <th class="num">Giá vốn (đ)</th>
+                      <th class="num">Phí sàn (đ)</th>
+                      <th class="num">Lợi nhuận (đ)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <th><span class="badge b-shopee">Shopee (6,5%)</span></th>
+                      <td class="num">60</td>
+                      <td class="num">20.000.000</td>
+                      <td class="num">12.000.000</td>
+                      <td class="num">1.300.000</td>
+                      <td class="num" style="color:var(--success-text); font-weight:700;">6.700.000</td>
+                    </tr>
+                    <tr>
+                      <th><span class="badge b-lazada">Lazada (5,0%)</span></th>
+                      <td class="num">50</td>
+                      <td class="num">16.500.000</td>
+                      <td class="num">9.900.000</td>
+                      <td class="num">825.000</td>
+                      <td class="num" style="color:var(--success-text); font-weight:700;">5.775.000</td>
+                    </tr>
+                    <tr>
+                      <th><span class="badge b-tiktok">TikTok (6,0%)</span></th>
+                      <td class="num">40</td>
+                      <td class="num">13.500.000</td>
+                      <td class="num">8.100.000</td>
+                      <td class="num">810.000</td>
+                      <td class="num" style="color:var(--success-text); font-weight:700;">4.590.000</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="sec-head">
+                <div>
+                  <h2 class="sec-title">So sánh Doanh thu &amp; Lợi nhuận theo kênh</h2>
+                  <div class="sec-sub">Biểu đồ cột nhóm có nhãn giá trị trực tiếp (đơn vị: triệu đồng)</div>
+                </div>
+              </div>
+              <svg viewBox="0 0 380 210" width="100%" role="img" aria-label="Biểu đồ cột so sánh doanh thu và lợi nhuận của 3 kênh Shopee, Lazada, TikTok Shop">
+                <line x1="36" y1="170" x2="365" y2="170" stroke="#99D5C4" stroke-width="1"/>
+                <line x1="36" y1="125" x2="365" y2="125" stroke="#CDEAE0" stroke-dasharray="3 3"/>
+                <line x1="36" y1="80" x2="365" y2="80" stroke="#CDEAE0" stroke-dasharray="3 3"/>
+                <line x1="36" y1="35" x2="365" y2="35" stroke="#CDEAE0" stroke-dasharray="3 3"/>
+                <text x="28" y="174" font-size="10" fill="#55746D" text-anchor="end">0</text>
+                <text x="28" y="129" font-size="10" fill="#55746D" text-anchor="end">7</text>
+                <text x="28" y="84" font-size="10" fill="#55746D" text-anchor="end">14</text>
+                <text x="28" y="39" font-size="10" fill="#55746D" text-anchor="end">21</text>
+                <!-- Shopee: 20tr & 6.7tr -->
+                <rect x="64" y="42" width="32" height="128" rx="3" fill="#0F766E"/>
+                <text x="80" y="36" font-size="10" font-weight="700" fill="#0B2520" text-anchor="middle">20,0</text>
+                <rect x="100" y="127" width="32" height="43" rx="3" fill="#2DD4BF"/>
+                <text x="116" y="121" font-size="10" font-weight="700" fill="#0F766E" text-anchor="middle">6,7</text>
+                <text x="98" y="188" font-size="11" font-weight="600" fill="#0B2520" text-anchor="middle">Shopee</text>
+                <!-- Lazada: 16.5tr & 5.8tr -->
+                <rect x="172" y="64" width="32" height="106" rx="3" fill="#0F766E"/>
+                <text x="188" y="58" font-size="10" font-weight="700" fill="#0B2520" text-anchor="middle">16,5</text>
+                <rect x="208" y="133" width="32" height="37" rx="3" fill="#2DD4BF"/>
+                <text x="224" y="127" font-size="10" font-weight="700" fill="#0F766E" text-anchor="middle">5,8</text>
+                <text x="206" y="188" font-size="11" font-weight="600" fill="#0B2520" text-anchor="middle">Lazada</text>
+                <!-- TikTok: 13.5tr & 4.6tr -->
+                <rect x="280" y="84" width="32" height="86" rx="3" fill="#0F766E"/>
+                <text x="296" y="78" font-size="10" font-weight="700" fill="#0B2520" text-anchor="middle">13,5</text>
+                <rect x="316" y="140" width="32" height="30" rx="3" fill="#2DD4BF"/>
+                <text x="332" y="134" font-size="10" font-weight="700" fill="#0F766E" text-anchor="middle">4,6</text>
+                <text x="314" y="188" font-size="11" font-weight="600" fill="#0B2520" text-anchor="middle">TikTok Shop</text>
+                <!-- Legend -->
+                <rect x="92" y="198" width="10" height="10" rx="2" fill="#0F766E"/>
+                <text x="106" y="207" font-size="11" fill="#3B5B54">Doanh thu (tr đ)</text>
+                <rect x="210" y="198" width="10" height="10" rx="2" fill="#2DD4BF"/>
+                <text x="224" y="207" font-size="11" fill="#3B5B54">Lợi nhuận ước tính (tr đ)</text>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Native Modal Dialogs (per modern-web-guidance: dialog) -->
+  <dialog id="dlgMapSku" aria-labelledby="dlgMapSkuTitle">
+    <div class="dlg-head">
+      <h1 id="dlgMapSkuTitle">Ánh xạ SKU kênh về SKU nội bộ (UC-07 / UC-08)</h1>
+    </div>
+    <form method="dialog">
+      <div class="dlg-body">
+        <div class="field">
+          <label for="mChannel">Kênh bán</label>
+          <select id="mChannel" class="select"><option>TikTok Shop (tiktok)</option><option>Shopee</option><option>Lazada</option></select>
+        </div>
+        <div class="field">
+          <label for="mChanSku">Mã SKU kênh</label>
+          <input id="mChanSku" class="input mono" value="TT-AT-003-WHITE-S" />
+        </div>
+        <div class="field">
+          <label for="mVar">Biến thể nội bộ đích (<code class="ic">product_variants</code>)</label>
+          <select id="mVar" class="select" autofocus><option>AT-003-WHITE-S — Áo polo trắng (Trắng - S)</option><option>AT-001-RED-M — Áo thun basic (Đỏ - M)</option></select>
+          <span class="field-hint">Chỉ cập nhật ngược <code class="ic">variant_id</code> và <code class="ic">cost_price</code> cho các dòng đơn <code class="ic">on_hold</code> có <code class="ic">variant_id IS NULL</code>.</span>
+        </div>
+      </div>
+      <div class="dlg-foot">
+        <button class="btn btn-secondary" value="cancel">Hủy</button>
+        <button class="btn btn-primary" value="confirm">Lưu ánh xạ</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="dlgStockIn" aria-labelledby="dlgStockInTitle">
+    <div class="dlg-head"><h1 id="dlgStockInTitle">Nhập kho bổ sung (UC-15 · stock_in)</h1></div>
+    <form method="dialog">
+      <div class="dlg-body">
+        <div class="field">
+          <label for="siSku">SKU nội bộ</label>
+          <select id="siSku" class="select"><option>AT-001-RED-M — Áo thun basic (Hiện có: 10 / Giữ: 5 / Khả dụng: 5)</option></select>
+        </div>
+        <div class="field">
+          <label for="siQty">Số lượng nhập (<code class="ic">quantity > 0</code>)</label>
+          <input id="siQty" class="input num" type="number" min="1" value="20" autofocus />
+        </div>
+        <div class="field">
+          <label for="siReason">Lý do nhập kho (bắt buộc)</label>
+          <input id="siReason" class="input" value="Nhập lô bổ sung từ nhà cung cấp" />
+        </div>
+      </div>
+      <div class="dlg-foot">
+        <button class="btn btn-secondary" value="cancel">Hủy</button>
+        <button class="btn btn-primary" value="confirm">Xác nhận nhập kho</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="dlgAdjust" aria-labelledby="dlgAdjustTitle">
+    <div class="dlg-head"><h1 id="dlgAdjustTitle">Điều chỉnh / Kiểm kê kho (UC-16 · Chỉ Owner)</h1></div>
+    <form method="dialog">
+      <div class="dlg-body">
+        <div class="alert alert-warn"><span>Số đếm mới (<code class="ic">new_on_hand</code>) bắt buộc lớn hơn hoặc bằng lượng đang giữ (<code class="ic">reserved = 5</code>). Nhỏ hơn sẽ bị từ chối <code class="ic">409 INVENTORY_BELOW_RESERVED</code>.</span></div>
+        <div class="field">
+          <label for="adjQty">Tồn thực tế sau kiểm kê (<code class="ic">new_on_hand >= 5</code>)</label>
+          <input id="adjQty" class="input num" type="number" min="5" value="9" autofocus />
+        </div>
+        <div class="field">
+          <label for="adjReason">Lý do kiểm kê (bắt buộc)</label>
+          <input id="adjReason" class="input" value="Kiểm kê cuối ngày — hao hụt 1 áo lỗi đường may" />
+        </div>
+      </div>
+      <div class="dlg-foot">
+        <button class="btn btn-secondary" value="cancel">Hủy</button>
+        <button class="btn btn-warn" value="confirm">Lưu kiểm kê</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="dlgAddUser" aria-labelledby="dlgAddUserTitle">
+    <div class="dlg-head"><h1 id="dlgAddUserTitle">Tạo tài khoản nhân viên mới (UC-02)</h1></div>
+    <form method="dialog">
+      <div class="dlg-body">
+        <div class="field"><label for="uName">Tên đăng nhập</label><input id="uName" class="input mono" placeholder="staff2" autofocus /></div>
+        <div class="field"><label for="uFull">Họ và tên</label><input id="uFull" class="input" placeholder="Nguyễn Thị Kho" /></div>
+        <div class="field"><label for="uEmail">Email</label><input id="uEmail" class="input" type="email" placeholder="staff2@batchdock.vn" /></div>
+        <div class="field"><label for="uRole">Vai trò</label><select id="uRole" class="select"><option value="staff">staff (Nhân viên)</option><option value="owner">owner (Chủ cửa hàng)</option></select></div>
+      </div>
+      <div class="dlg-foot">
+        <button class="btn btn-secondary" value="cancel">Hủy</button>
+        <button class="btn btn-primary" value="confirm">Tạo tài khoản</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script>
+    const TITLES = {
+      'SCR-WEB-01A': 'Đăng nhập Website quản trị (JWT)',
+      'SCR-WEB-01B': 'Quản lý tài khoản nhân viên (Chỉ Chủ cửa hàng)',
+      'SCR-WEB-02': 'Sản phẩm, Biến thể SKU & Kênh bán / Phí sàn',
+      'SCR-WEB-03': 'Ánh xạ SKU đa kênh & Xử lý SKU chưa ánh xạ',
+      'SCR-WEB-04': 'Danh sách Đơn hàng đa kênh & Nhật ký Webhook',
+      'SCR-WEB-05': 'Quản lý Tồn kho một kho & Sổ cái biến động',
+      'SCR-WEB-06': 'Gom đơn theo hãng vận chuyển, Đợt xuất & Phiếu nhặt',
+      'SCR-WEB-07': 'Báo cáo Doanh thu, Phí sàn & Lợi nhuận ước tính'
+    };
+
+    function switchScreen(id) {
+      if (id === 'SCR-WEB-01') id = 'SCR-WEB-01A';
+      document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
+      const target = document.getElementById(id);
+      if (!target) return;
+      const shell = document.getElementById('mainAppShell');
+      if (id === 'SCR-WEB-01A') {
+        shell.style.display = 'none';
+        target.classList.add('active');
+      } else {
+        shell.style.display = 'grid';
+        target.classList.add('active');
+        document.getElementById('topScreenCode').textContent = id;
+        document.getElementById('topPageTitle').textContent = TITLES[id] || '';
+      }
+      document.querySelectorAll('.toolbar-pill').forEach(b => b.classList.toggle('active', b.dataset.target === id));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.nav === id));
+    }
+
+    function switchOrderTab(tab) {
+      const isWebhook = tab === 'webhook' && !document.body.classList.contains('role-staff');
+      document.getElementById('tabBtnOrders').classList.toggle('active', !isWebhook);
+      document.getElementById('tabBtnWebhook').classList.toggle('active', isWebhook);
+      document.getElementById('tabPanelOrders').classList.toggle('active', !isWebhook);
+      document.getElementById('tabPanelWebhook').classList.toggle('active', isWebhook);
+    }
+
+    function setRole(role) {
+      document.body.classList.toggle('role-staff', role === 'staff');
+      document.body.classList.toggle('role-owner', role !== 'staff');
+      document.getElementById('btnRoleOwner').classList.toggle('active', role !== 'staff');
+      document.getElementById('btnRoleStaff').classList.toggle('active', role === 'staff');
+      document.getElementById('sideAvatar').textContent = role === 'staff' ? 'NV' : 'CH';
+      document.getElementById('sideName').textContent = role === 'staff' ? 'Trần Nhân Viên' : 'Trịnh Văn Chinh';
+      document.getElementById('sideRole').textContent = role === 'staff' ? 'Nhân viên (staff)' : 'Chủ cửa hàng (owner)';
+      if (role === 'staff') switchOrderTab('orders');
+    }
+
+    function openDlg(id) {
+      const dlg = document.getElementById(id);
+      if (dlg && typeof dlg.showModal === 'function') dlg.showModal();
+    }
+
+    document.querySelectorAll('dialog').forEach(dlg => {
+      dlg.addEventListener('close', () => { dlg.returnValue = ''; });
+    });
+    document.querySelectorAll('.toolbar-pill').forEach(btn => btn.addEventListener('click', () => switchScreen(btn.dataset.target)));
+    document.querySelectorAll('.nav-btn').forEach(btn => btn.addEventListener('click', () => switchScreen(btn.dataset.nav)));
+    document.getElementById('btnRoleOwner').addEventListener('click', () => setRole('owner'));
+    document.getElementById('btnRoleStaff').addEventListener('click', () => setRole('staff'));
+
+    // URL parameters for direct viewing or headless screenshot capture
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('capture') === '1') document.body.classList.add('capture-mode');
+    if (params.get('role') === 'staff') setRole('staff');
+    switchScreen(params.get('screen') || 'SCR-WEB-04');
+    if (params.get('tab') === 'webhook') switchOrderTab('webhook');
+  </script>
+</body>
+</html>

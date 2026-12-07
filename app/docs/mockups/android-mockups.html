@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BatchDock — Mockup Ứng dụng Android Kotlin (SCR-AND-01..05)</title>
+  <style>
+    :root {
+      --bg-page: #DCF2EA;
+      --bg-phone: #F0FAF7;
+      --surface: #FFFFFF;
+      --border: #99D5C4;
+      --border-soft: #CDEAE0;
+      --text: #0B2520;
+      --text-sec: #3B5B54;
+      --primary: #0F766E;
+      --primary-soft: #CCFBF1;
+      --mint-accent: #2DD4BF;
+      --success-bg: #DCFCE7;
+      --success-text: #166534;
+      --warn-bg: #FEF3C7;
+      --warn-text: #92400E;
+      --danger-bg: #FEE2E2;
+      --danger-text: #991B1B;
+      --font-sans: 'Inter', 'Segoe UI', Roboto, system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg-page);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.45;
+      padding: 20px;
+    }
+    .header-note {
+      max-width: 1360px;
+      margin: 0 auto 18px;
+      background: #062F28;
+      color: #F0FDF9;
+      padding: 14px 18px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .header-note h1 { margin: 0; font-size: 16px; }
+    .header-note p { margin: 3px 0 0; font-size: 12.5px; color: #A7E3D5; }
+
+    /* Showcase grid of phones */
+    .phones-grid {
+      max-width: 1360px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(3, 390px);
+      gap: 24px;
+      justify-content: center;
+    }
+    body.capture-single { padding: 16px; background: #E6F7F1; }
+    body.capture-single .header-note { display: none; }
+    body.capture-single .phones-grid { display: flex; justify-content: center; gap: 20px; flex-wrap: nowrap; }
+    .phone-wrap { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+    .phone-wrap.hidden { display: none; }
+    .phone-caption {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #062F28;
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+
+    /* Android Material 3 Frame (390x820) */
+    .phone {
+      width: 390px;
+      height: 800px;
+      background: var(--bg-phone);
+      border-radius: 34px;
+      border: 8px solid #062F28;
+      box-shadow: 0 18px 36px rgba(6, 47, 40, 0.22);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+    .status-bar {
+      height: 30px;
+      background: #062F28;
+      color: #F0FDF9;
+      padding: 0 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+    .app-bar {
+      min-height: 54px;
+      background: #FFFFFF;
+      border-bottom: 1px solid var(--border-soft);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .app-bar-title { font-size: 16px; font-weight: 700; }
+    .code-tag {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      background: var(--primary-soft);
+      color: var(--primary);
+      padding: 2px 7px;
+      border-radius: 4px;
+    }
+    .screen-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* Touch-friendly Android Controls (>= 48px / 48dp per pro-rules.md) */
+    .m-card {
+      background: var(--surface);
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .m-btn {
+      min-height: 48px;
+      width: 100%;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      font-size: 14px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .m-btn-primary { background: var(--primary); color: #FFFFFF; }
+    .m-btn-success { background: #15803D; color: #FFFFFF; }
+    .m-btn-outline { background: #FFFFFF; color: var(--text); border-color: var(--border); }
+    .m-btn-disabled { background: #E2E8F0; color: #64748B; cursor: not-allowed; }
+    .m-input {
+      height: 48px;
+      width: 100%;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      font-size: 14px;
+      font-family: inherit;
+    }
+    .m-label { font-size: 12px; font-weight: 600; color: var(--text-sec); margin-bottom: 4px; display: block; }
+    .chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
+    .chip {
+      min-height: 36px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      white-space: nowrap;
+    }
+    .chip.active { background: var(--primary); color: #FFFFFF; border-color: var(--primary); }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .b-ok { background: var(--success-bg); color: var(--success-text); }
+    .b-warn { background: var(--warn-bg); color: var(--warn-text); }
+    .b-err { background: var(--danger-bg); color: var(--danger-text); }
+    .b-info { background: var(--primary-soft); color: var(--primary); }
+    .b-shopee { background: #FFEDD5; color: #9A3412; }
+    .b-lazada { background: #DBEAFE; color: #1E3A8A; }
+    .b-tiktok { background: #E2E8F0; color: #0F172A; }
+    .mono { font-family: var(--font-mono); font-size: 12px; }
+    code.ic { font-family: var(--font-mono); font-size: 0.9em; background: #E6F7F1; padding: 1px 4px; border-radius: 4px; color: #0B2520; }
+
+    .stock-trio {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .stock-box {
+      background: #F0FAF7;
+      border: 1px solid var(--border-soft);
+      border-radius: 8px;
+      padding: 8px;
+      text-align: center;
+    }
+    .stock-box .lbl { font-size: 11px; color: var(--text-sec); }
+    .stock-box .val { font-size: 18px; font-weight: 800; font-family: var(--font-mono); }
+
+    .m-stepper {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+      text-align: center;
+      font-size: 10px;
+      font-weight: 700;
+    }
+    .m-step { padding: 6px 2px; border-radius: 6px; background: #E6F7F1; color: #3B5B54; }
+    .m-step.done { background: var(--success-bg); color: var(--success-text); }
+    .m-step.curr { background: var(--primary); color: #FFFFFF; }
+
+    .qty-control {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .qty-btn {
+      width: 48px;
+      height: 48px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      font-size: 20px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .qty-val {
+      flex: 1;
+      height: 48px;
+      border-radius: 10px;
+      background: #E6F7F1;
+      display: grid;
+      place-items: center;
+      font-family: var(--font-mono);
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .m-alert {
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      border: 1px solid;
+    }
+    .m-alert-warn { background: var(--warn-bg); color: var(--warn-text); border-color: #FCD34D; }
+    .m-alert-err { background: var(--danger-bg); color: var(--danger-text); border-color: #FCA5A5; }
+    .m-alert-info { background: var(--primary-soft); color: #115E59; border-color: #5EEAD4; }
+
+    /* Bottom Navigation Bar (4 tabs <= 5 per pro-rules.md, min height 64px) */
+    .bottom-nav {
+      height: 64px;
+      background: #FFFFFF;
+      border-top: 1px solid var(--border-soft);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      flex-shrink: 0;
+      padding-bottom: 4px;
+    }
+    .bnav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-sec);
+    }
+    .bnav-item.active { color: var(--primary); }
+    .bnav-item svg { width: 20px; height: 20px; }
+  </style>
+</head>
+<body>
+  <div class="header-note">
+    <div>
+      <h1>BatchDock — Bộ Mockup Ứng dụng Kho Android Kotlin (PI 2.3 · Ranh giới G4)</h1>
+      <p>Thiết kế chuẩn Material 3 / Jetpack Compose · Vùng chạm tối thiểu ≥ 48dp · Dùng chung REST API với Website ReactJS · Không nhân đôi chức năng quản trị danh mục, cấu hình phí, tạo đợt xuất hay báo cáo tài chính.</p>
+    </div>
+    <span class="code-tag">SCR-AND-01 → SCR-AND-05</span>
+  </div>
+
+  <div class="phones-grid">
+    <!-- SCR-AND-01: Đăng nhập & Kết nối Backend -->
+    <div class="phone-wrap" data-screen="SCR-AND-01">
+      <div class="phone-caption">SCR-AND-01 · Đăng nhập JWT &amp; BASE_URL (UC-01)</div>
+      <div class="phone">
+        <div class="status-bar"><span>09:41</span><span>5G · 92%</span></div>
+        <div class="screen-body" style="justify-content:center; padding: 24px 20px;">
+          <div style="text-align:center; margin-bottom:14px;">
+            <div style="width:56px; height:56px; border-radius:16px; background:#2DD4BF; color:#042F2E; font-size:22px; font-weight:800; display:grid; place-items:center; margin:0 auto 10px;">BD</div>
+            <div style="font-size:22px; font-weight:800;">BatchDock Kho</div>
+            <div style="font-size:13px; color:var(--text-sec);">Ứng dụng thao tác kho Android Kotlin</div>
+          </div>
+          <div class="m-card" style="display:flex; flex-direction:column; gap:12px; padding:16px;">
+            <div>
+              <label class="m-label">Tên đăng nhập (<code class="ic">users.username</code>)</label>
+              <input class="m-input" value="staff1" />
+            </div>
+            <div>
+              <label class="m-label">Mật khẩu</label>
+              <input class="m-input" type="password" value="••••••••" />
+            </div>
+            <button class="m-btn m-btn-primary" type="button">Đăng nhập</button>
+          </div>
+          <div class="m-card" style="padding:12px;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span style="font-size:12px; font-weight:700;">Địa chỉ Backend (<code class="ic">BASE_URL</code>)</span>
+              <span class="badge b-ok">GET /api/health OK</span>
+            </div>
+            <div class="mono" style="margin-top:4px; color:var(--text-sec);">https://api.batchdock-demo.vn/api</div>
+          </div>
+          <div class="m-alert m-alert-info">
+            <span><strong>Thin-client (NFR-07):</strong> Mọi cập nhật nhặt hàng, nhập kho, bàn giao ghi trực tiếp về API dùng chung và đồng bộ tức thời sang Web ReactJS.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SCR-AND-02: Tra cứu Đơn hàng & Kiểm tra lại đơn on_hold -->
+    <div class="phone-wrap" data-screen="SCR-AND-02">
+      <div class="phone-caption">SCR-AND-02 · Đơn hàng &amp; Kiểm tra lại on_hold (UC-12, UC-13)</div>
+      <div class="phone">
+        <div class="status-bar"><span>09:42</span><span>5G · 92%</span></div>
+        <div class="app-bar">
+          <div class="app-bar-title">Đơn hàng đa kênh</div>
+          <span class="code-tag">SCR-AND-02</span>
+        </div>
+        <div class="screen-body">
+          <input class="m-input" type="search" placeholder="Tìm mã đơn kênh, tên người mua..." />
+          <div class="chips">
+            <span class="chip">Tất cả (24)</span>
+            <span class="chip active">Tạm giữ · on_hold (2)</span>
+            <span class="chip">Sẵn sàng (14)</span>
+          </div>
+
+          <div class="m-card" style="border-color:#FCD34D;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <strong class="mono">SH20261122009</strong>
+              <span class="badge b-shopee">Shopee</span>
+            </div>
+            <div style="display:flex; gap:6px; margin-top:6px; flex-wrap:wrap;">
+              <span class="badge b-err">on_hold · insufficient_stock</span>
+              <span class="badge b-info">Sàn: READY_TO_SHIP</span>
+            </div>
+            <div style="font-size:12.5px; color:var(--text-sec); margin-top:8px;">
+              Người nhận: <strong>Phạm Minh D</strong> · Hãng: <strong>GHTK</strong><br/>
+              • <span class="mono">AT-001-RED-M</span> × 7 (Khả dụng: 5 → Thiếu 2)
+            </div>
+            <div style="margin-top:10px;">
+              <button class="m-btn m-btn-primary" type="button">Kiểm tra lại đơn (UC-13)</button>
+            </div>
+          </div>
+
+          <div class="m-card">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <strong class="mono">KS-S01</strong>
+              <span class="badge b-shopee">Shopee</span>
+            </div>
+            <div style="display:flex; gap:6px; margin-top:6px;">
+              <span class="badge b-ok">ready_to_ship</span>
+              <span class="badge b-info">GHN</span>
+            </div>
+            <div style="font-size:12.5px; color:var(--text-sec); margin-top:6px;">
+              Nguyễn Văn A · <span class="mono">AT-001-RED-M × 2</span> · Đã giữ tồn
+            </div>
+          </div>
+        </div>
+        <nav class="bottom-nav" aria-label="Điều hướng chính Android">
+          <div class="bnav-item active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h6"/></svg>Đơn hàng</div>
+          <div class="bnav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8l-9-5-9 5v8l9 5 9-5z"/></svg>Tồn kho</div>
+          <div class="bnav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13"/><path d="M16 8h4l3 3v5h-7V8z"/></svg>Đợt xuất</div>
+          <div class="bnav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Tra SKU</div>
+        </nav>
+      </div>
+    </div>
+
+    <!-- SCR-AND-03: Tồn kho một kho & Nhập kho nhanh -->
+    <div class="phone-wrap" data-screen="SCR-AND-03">
+      <div class="phone-caption">SCR-AND-03 · Tồn kho &amp; Nhập kho nhanh (UC-14, UC-15)</div>
+      <div class="phone">
+        <div class="status-bar"><span>09:43</span><span>5G · 92%</span></div>
+        <div class="app-bar">
+          <div class="app-bar-title">Tồn kho một kho</div>
+          <span class="code-tag">SCR-AND-03</span>
+        </div>
+        <div class="screen-body">
+          <input class="m-input" type="search" value="AT-001-RED-M" />
+          <div class="m-card">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <div>
+                <div class="mono" style="font-weight:800; font-size:13px;">AT-001-RED-M</div>
+                <div style="font-size:12.5px; color:var(--text-sec);">Áo thun basic · Đỏ - M</div>
+              </div>
+              <span class="badge b-warn">Sắp hết</span>
+            </div>
+            <div class="stock-trio">
+              <div class="stock-box"><div class="lbl">Thực tế</div><div class="val">10</div></div>
+              <div class="stock-box"><div class="lbl">Đã giữ</div><div class="val" style="color:var(--warn-text);">5</div></div>
+              <div class="stock-box"><div class="lbl">Khả dụng</div><div class="val" style="color:var(--success-text);">5</div></div>
+            </div>
+          </div>
+
+          <div class="m-card" style="border:2px solid #5EEAD4;">
+            <div style="font-size:14px; font-weight:700; margin-bottom:10px;">Phiếu nhập kho nhanh (<code class="ic">stock_in</code>)</div>
+            <div style="margin-bottom:8px;">
+              <label class="m-label">Số lượng nhập thêm (<code class="ic">quantity > 0</code>)</label>
+              <input class="m-input mono" type="number" value="20" />
+            </div>
+            <div style="margin-bottom:10px;">
+              <label class="m-label">Lý do nhập kho (bắt buộc)</label>
+              <input class="m-input" value="Nhập bổ sung từ kho xưởng" />
+            </div>
+            <button class="m-btn m-btn-primary" type="button">Xác nhận nhập +20 áo</button>
+          </div>
+
+          <div class="m-alert m-alert-info">
+            <span><strong>Ranh giới G4:</strong> Thao tác <em>Kiểm kê điều chỉnh (<code class="ic">adjustment</code>)</em> chỉ dành cho Chủ cửa hàng trên Website quản trị.</span>
+          </div>
+        </div>
+        <nav class="bottom-nav" aria-label="Điều hướng chính Android">
+          <div class="bnav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h6"/></svg>Đơn hàng</div>
+          <div class="bnav-item active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8l-9-5-9 5v8l9 5 9-5z"/></svg>Tồn kho</div>
+          <div class="bnav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13"/><path d="M16 8h4l3 3v5h-7V8z"/></svg>Đợt xuất</div>
+          <div class="bnav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Tra SKU</div>
+        </nav>
+      </div>
+    </div>
+
+    <!-- SCR-AND-04: Đợt xuất, Phiếu nhặt & Tiến độ 5 bước (Trọng tâm kho) -->
+    <div class="phone-wrap" data-screen="SCR-AND-04">
+      <div class="phone-caption">SCR-AND-04 · Phiếu nhặt &amp; Tiến độ Đợt xuất (UC-18 · Trọng tâm)</div>
+      <div class="phone">
+        <div class="status-bar"><span>09:45</span><span>5G · 91%</span></div>
+        <div class="app-bar">
+          <div>
+            <div class="app-bar-title mono" style="font-size:14px;">BATCH-20261122-001</div>
+            <div style="font-size:11.5px; color:var(--text-sec);">Hãng GHN · 2 đơn (Shopee + Lazada)</div>
+          </div>
+          <span class="code-tag">SCR-AND-04</span>
+        </div>
+        <div class="screen-body">
+          <div class="m-card">
+            <div style="font-size:12px; font-weight:700; margin-bottom:6px;">Tiến độ 5 bước tuần tự:</div>
+            <div class="m-stepper">
+              <div class="m-step done">1. Tạo</div>
+              <div class="m-step curr">2. Nhặt</div>
+              <div class="m-step">3. Gói</div>
+              <div class="m-step">4. Xong</div>
+              <div class="m-step">5. Giao</div>
+            </div>
+          </div>
+
+          <div class="m-card">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <div>
+                <div class="mono" style="font-weight:800;">AT-001-RED-M</div>
+                <div style="font-size:12px; color:var(--text-sec);">Áo thun basic · Đỏ - M (2 Shopee + 3 Lazada)</div>
+              </div>
+              <span class="badge b-warn">3 / 5</span>
+            </div>
+            <div class="qty-control">
+              <button class="qty-btn" type="button" aria-label="Giảm 1">−</button>
+              <div class="qty-val">3 / 5</div>
+              <button class="qty-btn" type="button" aria-label="Tăng 1">+</button>
+              <button class="m-btn m-btn-outline" style="width:auto; padding:0 12px;" type="button">Đủ 5</button>
+            </div>
+          </div>
+
+          <div class="m-alert m-alert-err">
+            <span><strong>Chặn chuyển bước (409 BATCH_PICK_INCOMPLETE):</strong> Còn thiếu 2 áo <code class="ic">AT-001-RED-M</code>, chưa thể chuyển sang <em>Đang đóng gói (<code class="ic">packing</code>)</em>.</span>
+          </div>
+
+          <button class="m-btn m-btn-primary" type="button">Lưu số lượng đã nhặt</button>
+          <button class="m-btn m-btn-disabled" type="button" disabled>Chuyển sang Đang đóng gói (Cần nhặt đủ 5/5)</button>
+          <button class="m-btn m-btn-success" style="opacity:0.45;" type="button" disabled>Xác nhận bàn giao (Chỉ mở ở bước Đã đóng gói)</button>
+        </div>
+        <nav class="bottom-nav" aria-label="Điều hướng chính Android">
+          <div class="bnav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h6"/></svg>Đơn hàng</div>
+          <div class="bnav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8l-9-5-9 5v8l9 5 9-5z"/></svg>Tồn kho</div>
+          <div class="bnav-item active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13"/><path d="M16 8h4l3 3v5h-7V8z"/></svg>Đợt xuất</div>
+          <div class="bnav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Tra SKU</div>
+        </nav>
+      </div>
+    </div>
+
+    <!-- SCR-AND-05: Tra cứu Sản phẩm/SKU & Ánh xạ (Chỉ xem theo G4) -->
+    <div class="phone-wrap" data-screen="SCR-AND-05">
+      <div class="phone-caption">SCR-AND-05 · Tra cứu SKU &amp; Ánh xạ — Chỉ xem (UC-04, UC-06)</div>
+      <div class="phone">
+        <div class="status-bar"><span>09:46</span><span>5G · 91%</span></div>
+        <div class="app-bar">
+          <div class="app-bar-title">Tra cứu SKU &amp; Ánh xạ</div>
+          <span class="code-tag">SCR-AND-05</span>
+        </div>
+        <div class="screen-body">
+          <input class="m-input" type="search" placeholder="Quét/nhập SKU nội bộ hoặc SKU sàn..." value="AT-001" />
+          <div class="m-alert m-alert-info">
+            <span><strong>Chế độ chỉ xem (G4):</strong> Thêm/sửa sản phẩm, ánh xạ SKU và báo cáo lợi nhuận thực hiện trên Website quản trị ReactJS.</span>
+          </div>
+
+          <div class="m-card">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <strong class="mono">AT-001-RED-M</strong>
+              <span class="badge b-ok">Khả dụng: 5</span>
+            </div>
+            <div style="font-size:13px; font-weight:600; margin-top:4px;">Áo thun basic · Đỏ - M</div>
+            <div style="font-size:12px; color:var(--text-sec); margin-top:2px;">Giá bán tham chiếu: <strong>150.000 đ</strong></div>
+            <div style="border-top:1px solid var(--border-soft); margin-top:8px; padding-top:8px; display:flex; flex-direction:column; gap:6px;">
+              <div style="font-size:11.5px; font-weight:700; color:var(--text-sec);">Mã kênh đã ánh xạ (<code class="ic">sku_channel_mappings</code>):</div>
+              <div style="display:flex; justify-content:space-between;"><span class="badge b-shopee">Shopee</span><span class="mono">SP-AT-001-RED-M</span></div>
+              <div style="display:flex; justify-content:space-between;"><span class="badge b-lazada">Lazada</span><span class="mono">LZ-AT-001-RED-M</span></div>
+            </div>
+          </div>
+
+          <div class="m-card" style="border-color:#FCD34D;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <strong style="font-size:13px;">SKU chưa ánh xạ (<code class="ic">pending</code>)</strong>
+              <span class="badge b-warn">2 mã</span>
+            </div>
+            <div style="font-size:12px; margin-top:6px; display:flex; flex-direction:column; gap:4px;">
+              <div><span class="badge b-tiktok">TikTok</span> <span class="mono">TT-AT-003-WHITE-S</span></div>
+              <div><span class="badge b-shopee">Shopee</span> <span class="mono">SP-PROMO-NEW-99</span></div>
+            </div>
+          </div>
+        </div>
+        <nav class="bottom-nav" aria-label="Điều hướng chính Android">
+          <div class="bnav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h6"/></svg>Đơn hàng</div>
+          <div class="bnav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8l-9-5-9 5v8l9 5 9-5z"/></svg>Tồn kho</div>
+          <div class="bnav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13"/><path d="M16 8h4l3 3v5h-7V8z"/></svg>Đợt xuất</div>
+          <div class="bnav-item active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Tra SKU</div>
+        </nav>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const group = params.get('group');
+    if (group) {
+      document.body.classList.add('capture-single');
+      const allow = group === '1'
+        ? ['SCR-AND-01', 'SCR-AND-02', 'SCR-AND-03']
+        : ['SCR-AND-04', 'SCR-AND-05'];
+      document.querySelectorAll('.phone-wrap').forEach(el => {
+        if (!allow.includes(el.dataset.screen)) el.classList.add('hidden');
+      });
+    }
+  </script>
+</body>
+</html>

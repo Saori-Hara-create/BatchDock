@@ -119,4 +119,5 @@ app/
 - **Hợp đồng API chi tiết (46 endpoint, bảng 21 mã lỗi chuẩn, response mẫu và ánh xạ `UC-01..UC-20`):** [api-contract.md](api-contract.md).
 - **Payload mẫu 3 kênh (`ORDER_CREATED` & `ORDER_STATUS_CHANGE` cho Shopee, Lazada, TikTok Shop):** [sample-payloads.md](sample-payloads.md).
 - **Máy trạng thái đơn/đợt và quy tắc nghiệp vụ:** [business-flow.md](business-flow.md).
-- **Mô hình dữ liệu ERD (sẽ chốt mức vật lý MySQL cùng Mockup ở Tuần 6):** [erd.md](erd.md).
+- **Mô hình dữ liệu ERD (đã chốt mức vật lý MySQL 8.0 gồm 15 bảng chuẩn 3NF/BCNF ở Tuần 6):** [erd.md](erd.md).
+- **Thiết kế giao diện Mockup Web ReactJS & Android Kotlin + Ma trận truy vết `Entity ↔ Screen` (Tuần 6):** [mockups/README.md](mockups/README.md).
