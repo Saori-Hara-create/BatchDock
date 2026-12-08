@@ -16,6 +16,7 @@ export function getPool() {
       queueLimit: 0,
       timezone: 'Z',
       decimalNumbers: true,
+      allowPublicKeyRetrieval: true,
     });
   }
   return pool;

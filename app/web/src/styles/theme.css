@@ -685,6 +685,78 @@ dialog::backdrop {
   background: var(--bg-canvas);
 }
 
+/* Copy Endpoint Button (per modern-web-guidance copy-button) */
+.endpoint-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.copy-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.copy-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 26px;
+  min-block-size: 26px;
+  padding: 3px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: #ffffff;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.copy-btn:hover {
+  background: var(--bg-subtle);
+  color: var(--primary);
+}
+
+.copy-btn[data-copied] {
+  border-color: var(--success-border);
+  background: var(--success-bg);
+  color: var(--success-text);
+}
+
+.copy-btn[data-failed] {
+  border-color: var(--danger-border);
+  background: var(--danger-bg);
+  color: var(--danger-text);
+}
+
+.copy-tip {
+  position: absolute;
+  inset-block-end: calc(100% + 4px);
+  inset-inline-end: 0;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: var(--bg-sidebar);
+  color: var(--text-on-dark);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+  z-index: 4;
+}
+
+.copy-tip[data-visible] {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .copy-tip {
+    transition: opacity 0.01ms;
+  }
+}
+
 /* Responsive desktop breakpoint per NFR-06 (>= 1280x720) */
 @media (max-width: 1360px) {
   .app-shell {

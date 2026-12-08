@@ -5,7 +5,8 @@ import { ModalDialog } from '../components/ModalDialog.jsx';
 function channelBadgeClass(code) {
   if (code === 'shopee') return 'b-shopee';
   if (code === 'lazada') return 'b-lazada';
-  return 'b-tiktok';
+  if (code === 'tiktok') return 'b-tiktok';
+  return 'b-info';
 }
 
 export function SkuMappingsPage() {

@@ -41,6 +41,7 @@ Các API nội bộ dùng JWT Bearer Token. Login và health dùng công khai. W
 | `401` | `AUTH_TOKEN_INVALID` | JWT sai chữ ký hoặc đã hết hạn. |
 | `401` | `WEBHOOK_KEY_INVALID` | Thiếu hoặc sai header `X-Webhook-Key` của kênh mô phỏng. |
 | `403` | `FORBIDDEN_ROLE` | Vai trò `staff` gọi endpoint chỉ dành cho `owner`. |
+| `403` | `CHANNEL_INACTIVE` | Kênh bán đang bị tạm tắt (`is_active = 0`), từ chối tiếp nhận webhook mới (và ghi nhật ký `error`). |
 | `404` | `NOT_FOUND` | Không tìm thấy bản ghi theo ID hoặc kênh `:channel` không thuộc `shopee` / `lazada` / `tiktok`. |
 | `409` | `DUPLICATE_USERNAME` | Trùng `username` khi tạo/sửa tài khoản nhân viên. |
 | `409` | `DUPLICATE_EMAIL` | Trùng `email` khi tạo/sửa tài khoản nhân viên. |
@@ -177,11 +178,16 @@ Vô hiệu hóa. **Quyền:** Owner
 
 ## 5. Kênh (Channels)
 
+Mỗi bản ghi kênh trả về từ `GET /api/channels`, `POST /api/channels` và `PUT /api/channels/:id` ngoài các cột của bảng `channels` còn kèm 3 trường siêu dữ liệu tích hợp tính toán tại thời điểm phản hồi (chỉ đọc, không lưu trong CSDL và không tiết lộ giá trị khóa bí mật):
+- `webhook_endpoint`: đường dẫn nhận webhook chuẩn của kênh (ví dụ `/api/webhook/shopee`).
+- `adapter_supported`: `true` nếu backend đã đăng ký adapter chuẩn hóa payload cho mã kênh này (`shopee`, `lazada`, `tiktok`), ngược lại `false`.
+- `webhook_key_configured`: `true` nếu biến môi trường `.env` phía máy chủ đã khai báo khóa `X-Webhook-Key` cho kênh, ngược lại `false`.
+
 ### GET /api/channels
-Danh sách kênh. **Quyền:** Owner, Staff
+Danh sách kênh kèm trạng thái tích hợp webhook. **Quyền:** Owner, Staff
 
 ### POST /api/channels
-Tạo kênh mới. **Quyền:** Owner
+Tạo kênh mới (`code` chuẩn hóa chữ thường theo biểu thức `^[a-z0-9][a-z0-9_-]{1,29}$`, `fee_rate` trong `[0..100]`). **Quyền:** Owner
 
 **Request:**
 ```json
@@ -189,7 +195,7 @@ Tạo kênh mới. **Quyền:** Owner
 ```
 
 ### PUT /api/channels/:id
-Cập nhật kênh (tên, phí sàn). **Quyền:** Owner
+Cập nhật kênh (`name`, `fee_rate`, `is_active`). Khi đặt `is_active = false`, hệ thống tạm chặn tiếp nhận webhook mới của kênh (`403 CHANNEL_INACTIVE`) mà vẫn giữ nguyên dữ liệu đơn hàng cũ. **Quyền:** Owner
 
 ---
 
@@ -252,6 +258,7 @@ Các request có `event_id` và `event_type` ở cấp ngoài cùng. Adapter chu
 | `ORDER_STATUS_CHANGE` có thời điểm cũ hơn hoặc bằng `channel_status_at` | `200`, trả `result: ignored_stale`, giữ trạng thái nguồn hiện tại. |
 | `ORDER_STATUS_CHANGE` đến trước khi có đơn | `409 ORDER_NOT_FOUND` (không ghi `webhook_events`). Simulator có thể gửi lại sau khi đơn đã được tạo. |
 | Payload sai hoặc loại event không hỗ trợ | `400 VALIDATION_ERROR`, ghi log lỗi (không ghi `webhook_events`). |
+| Kênh bán đang bị tạm tắt (`is_active = 0`) | `403 CHANNEL_INACTIVE`, ghi log lỗi `error` (không ghi `webhook_events` và không tạo/cập nhật đơn). |
 
 Các lượt xử lý trả `200`/`201` (gồm `created`, `updated`, `duplicate_order`, `ignored_stale`) đều ghi nhận `(channel_id, event_id)` vào `webhook_events` trong cùng giao dịch (chuỗi thử `tạo đơn A → gửi event B trùng mã đơn → gửi lại chính event B` trả lần lượt `created`, `duplicate_order`, `duplicate_event` và chỉ giữ tồn một lần). Các lượt trả lỗi `400` và `409` không lưu `webhook_events` để bộ mô phỏng có thể gửi lại sau khi khắc phục. Trùng sự kiện, trùng đơn, lỗi và sự kiện cũ đều có log riêng trong `webhook_logs`. Sự kiện cập nhật nguồn giữ nguyên trạng thái nội bộ và tồn kho. Ví dụ response tạo đơn, cập nhật và gửi lặp nằm trong [payload mẫu](sample-payloads.md).
 

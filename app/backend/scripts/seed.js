@@ -16,6 +16,7 @@ export async function runSeed({ database = process.env.DB_NAME || 'batchdock' } 
     password: process.env.DB_PASSWORD || '',
     database,
     timezone: 'Z',
+    allowPublicKeyRetrieval: true,
   });
 
   try {

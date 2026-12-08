@@ -1,0 +1,23 @@
+meta {
+  name: 20 - Channels Create (Owner)
+  type: http
+  seq: 20
+}
+
+post {
+  url: {{baseUrl}}/channels
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "code": "tiki",
+    "name": "Tiki",
+    "fee_rate": 4.5
+  }
+}

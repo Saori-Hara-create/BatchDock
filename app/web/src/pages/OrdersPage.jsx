@@ -4,7 +4,8 @@ import { apiRequest, formatDateTimeVn, formatVnd } from '../services/api.js';
 function channelBadgeClass(code) {
   if (code === 'shopee') return 'b-shopee';
   if (code === 'lazada') return 'b-lazada';
-  return 'b-tiktok';
+  if (code === 'tiktok') return 'b-tiktok';
+  return 'b-info';
 }
 
 function statusBadge(status, holdReason) {

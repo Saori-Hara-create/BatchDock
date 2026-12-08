@@ -19,6 +19,7 @@ export async function runMigrations({
     password: process.env.DB_PASSWORD || '',
     multipleStatements: true,
     timezone: 'Z',
+    allowPublicKeyRetrieval: true,
   });
 
   try {

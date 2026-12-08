@@ -9,6 +9,10 @@ const ADAPTERS = {
   tiktok: normalizeTiktokPayload,
 };
 
+export function isAdapterSupported(channelCode) {
+  return Boolean(ADAPTERS[String(channelCode || '').toLowerCase()]);
+}
+
 export function normalizeWebhookPayload(channelCode, payload) {
   const fn = ADAPTERS[channelCode];
   if (!fn) {

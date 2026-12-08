@@ -34,6 +34,27 @@ export async function processWebhook(channelCode, rawBody) {
   }
 
   const rawPayloadStr = JSON.stringify(rawBody ?? {});
+  if (!channel.is_active) {
+    const msg = `Kênh bán '${channelCode}' đang tạm tắt (is_active = 0), từ chối tiếp nhận webhook`;
+    await insertWebhookLog({
+      channelId: channel.id,
+      eventId: typeof rawBody?.event_id === 'string' ? rawBody.event_id : null,
+      eventType: typeof rawBody?.event_type === 'string' ? rawBody.event_type : null,
+      channelOrderId:
+        typeof rawBody?.order_sn === 'string'
+          ? rawBody.order_sn
+          : typeof rawBody?.order_id === 'string'
+            ? rawBody.order_id
+            : typeof rawBody?.data?.order_id === 'string'
+              ? rawBody.data.order_id
+              : null,
+      requestPayload: rawPayloadStr,
+      result: 'error',
+      errorMessage: msg,
+    });
+    throw new AppError(403, 'CHANNEL_INACTIVE', msg);
+  }
+
   let normalized;
   try {
     normalized = normalizeWebhookPayload(channelCode, rawBody);

@@ -1,0 +1,23 @@
+meta {
+  name: 21 - Channels Update Fee / Status (Owner)
+  type: http
+  seq: 21
+}
+
+put {
+  url: {{baseUrl}}/channels/1
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "name": "Shopee",
+    "fee_rate": 6.5,
+    "is_active": true
+  }
+}

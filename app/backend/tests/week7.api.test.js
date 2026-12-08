@@ -208,6 +208,101 @@ describe('BatchDock Week 7 — Products, Variants (+auto inventory) & Channels (
     expect(okFee.status).toBe(200);
     expect(okFee.body.data.fee_rate).toBe(6.5);
   });
+
+  it('supports Owner channel CRUD, integration metadata without leaking secrets, and blocks webhooks when inactive (UC-05)', async () => {
+    const listRes = await request(app)
+      .get('/api/channels')
+      .set('Authorization', `Bearer ${ownerToken}`);
+    expect(listRes.status).toBe(200);
+    const shopee = listRes.body.data.find((c) => c.code === 'shopee');
+    expect(shopee.webhook_endpoint).toBe('/api/webhook/shopee');
+    expect(shopee.adapter_supported).toBe(true);
+    expect(shopee.webhook_key_configured).toBe(true);
+    expect(JSON.stringify(shopee)).not.toContain(SHOPEE_KEY);
+
+    // Staff cannot create channels
+    const staffCreate = await request(app)
+      .post('/api/channels')
+      .set('Authorization', `Bearer ${staffToken}`)
+      .send({ code: 'tiki', name: 'Tiki', fee_rate: 4.5 });
+    expect(staffCreate.status).toBe(403);
+    expect(staffCreate.body.error_code).toBe('FORBIDDEN_ROLE');
+
+    // Invalid code format -> 400 VALIDATION_ERROR
+    const badCode = await request(app)
+      .post('/api/channels')
+      .set('Authorization', `Bearer ${ownerToken}`)
+      .send({ code: 'Tiki Shop!', name: 'Tiki', fee_rate: 4.5 });
+    expect(badCode.status).toBe(400);
+    expect(badCode.body.error_code).toBe('VALIDATION_ERROR');
+
+    // Owner creates new channel (tiki) -> adapter_supported & webhook_key_configured are false
+    const created = await request(app)
+      .post('/api/channels')
+      .set('Authorization', `Bearer ${ownerToken}`)
+      .send({ code: 'TIKI', name: 'Tiki', fee_rate: 4.5 });
+    expect(created.status).toBe(201);
+    expect(created.body.data.code).toBe('tiki');
+    expect(created.body.data.webhook_endpoint).toBe('/api/webhook/tiki');
+    expect(created.body.data.adapter_supported).toBe(false);
+    expect(created.body.data.webhook_key_configured).toBe(false);
+    const tikiId = created.body.data.id;
+
+    // Duplicate channel code -> 409 DUPLICATE_CHANNEL_CODE
+    const dupChan = await request(app)
+      .post('/api/channels')
+      .set('Authorization', `Bearer ${ownerToken}`)
+      .send({ code: 'tiki', name: 'Tiki Duplicate', fee_rate: 4 });
+    expect(dupChan.status).toBe(409);
+    expect(dupChan.body.error_code).toBe('DUPLICATE_CHANNEL_CODE');
+
+    // Owner updates name, fee_rate, and toggles is_active
+    const updated = await request(app)
+      .put(`/api/channels/${tikiId}`)
+      .set('Authorization', `Bearer ${ownerToken}`)
+      .send({ name: 'Tiki Trading', fee_rate: 5.25, is_active: false });
+    expect(updated.status).toBe(200);
+    expect(updated.body.data.name).toBe('Tiki Trading');
+    expect(updated.body.data.fee_rate).toBe(5.25);
+    expect(updated.body.data.is_active).toBe(0);
+
+    // Disabling an active integrated channel (lazada) blocks its webhook with 403 CHANNEL_INACTIVE
+    const lazada = listRes.body.data.find((c) => c.code === 'lazada');
+    const disableLazada = await request(app)
+      .put(`/api/channels/${lazada.id}`)
+      .set('Authorization', `Bearer ${ownerToken}`)
+      .send({ is_active: false });
+    expect(disableLazada.status).toBe(200);
+    expect(disableLazada.body.data.is_active).toBe(0);
+
+    const blockedWebhook = await request(app)
+      .post('/api/webhook/lazada')
+      .set('X-Webhook-Key', LAZADA_KEY)
+      .send({
+        event_id: 'lazada-inactive-check-001',
+        event_type: 'ORDER_CREATED',
+        order_id: 'LZ-INACTIVE-001',
+        status: 'pending',
+        created_at: '2026-11-22T10:00:00+07:00',
+        updated_at: '2026-11-22T10:00:00+07:00',
+        shipping_provider: 'GHTK',
+        customer_name: 'Test Inactive',
+        customer_phone: '0912345678',
+        shipping_address: 'Test',
+        order_items: [{ sku: 'LZ-AT-001-RED-M', name: 'Áo', quantity: 1, paid_price: 145000 }],
+        payment_total: 145000,
+      });
+    expect(blockedWebhook.status).toBe(403);
+    expect(blockedWebhook.body.error_code).toBe('CHANNEL_INACTIVE');
+
+    // Re-enable lazada so subsequent tests continue cleanly
+    const enableLazada = await request(app)
+      .put(`/api/channels/${lazada.id}`)
+      .set('Authorization', `Bearer ${ownerToken}`)
+      .send({ is_active: true });
+    expect(enableLazada.status).toBe(200);
+    expect(enableLazada.body.data.is_active).toBe(1);
+  });
 });
 
 describe('BatchDock Week 7 — 3-Channel Webhooks, Dedup & SKU Backfill (UC-07..UC-12)', () => {
